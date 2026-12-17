@@ -222,6 +222,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 .quality-box.aug-maj7-acc .quality-text .label-acc{font-size:1.1em;margin-right:0}
 .quality-text .label-acc{font-size:1em;margin-right:.04em}
 .quality-text .label-acc.lone.sharp{position:relative;top:-.17em} /* the ♯ glyph sits low in its line box: lift it so it has the same room below as the ♭ */
+.quality-text .acc-svg{display:block;height:.86em;width:auto;aspect-ratio:14/24;fill:none;stroke:currentColor;stroke-linecap:butt;overflow:visible} /* lone sharp: drawn, so it centres exactly whatever font the device has */
 .quality-text .label-acc.lone{font-size:1.05em;line-height:1;margin:0} /* a lone ♯ / ♭ must sit fully inside the box (it was 1.35em and ran over the top and bottom edges) */
 .quality-box.dragging{cursor:var(--cur-hand);box-shadow:0 16px 26px #000,0 4px 8px #000}
 /* b / # pitch colours (muted so the yellow selected outline stays visible): # = dusty sky (higher), b = deep indigo (lower). */
@@ -1480,7 +1481,7 @@ function updateQualityBoxCore(){
   const plainSfx=chordSuffix(),loneAcc=!plainSfx&&rootAlter!==0; // major + sharp/flat: just the accidental, no M
   const sfx=plainSfx||(loneAcc?'':'M'); // plain major has no suffix on the chord names, so the box shows M
   if(rootAlter){ // active sharp / flat comes first, like the accidental after a root: ♯m, ♭°, ♯sus4 ...
-    const acc=document.createElement('span');acc.className='label-acc';fillAccidental(acc,accidentalText(rootAlter));if(loneAcc){acc.classList.add('lone');if(rootAlter>0)acc.classList.add('sharp')}txt.append(acc);
+    const acc=document.createElement('span');acc.className='label-acc';fillAccidental(acc,accidentalText(rootAlter));if(loneAcc){acc.classList.add('lone');if(rootAlter>0){acc.classList.add('sharp');acc.textContent='';acc.setAttribute('aria-label','sharp');acc.insertAdjacentHTML('beforeend','<svg class="acc-svg" viewBox="0 0 14 24" aria-hidden="true"><path d="M4.6 4.6V23M9.4 1V19.4" stroke-width="1.5"/><path d="M.8 11.2 13.2 7.4M.8 17.2 13.2 13.4" stroke-width="2.3"/></svg>')}}txt.append(acc);
   }
   const sm=/^(m?)sus([24])$/.exec(sfx);
   let ad;
@@ -4088,6 +4089,13 @@ html body #qualityBox2 .qa-ghost{display:flex!important}
   function center(box){
     const main=box.querySelector('.quality-main'),txt=box.querySelector('.quality-text');
     if(!main||!txt)return;
+    const sv=txt.querySelector('.acc-svg');
+    if(sv){ // drawn sharp: its box is its ink, so centre the box between the box top and the line under it
+      if(!main.offsetHeight)return;
+      const w=sv.parentNode;w.style.setProperty('top','0px','important');w.style.setProperty('translate','0 0','important');sv.style.translate='0 0';
+      const r=main.getBoundingClientRect(),q=sv.getBoundingClientRect(),k=r.height/main.offsetHeight||1;
+      sv.style.translate='0 '+(((r.top+r.height/2)-(q.top+q.height/2))/k).toFixed(2)+'px';return;
+    }
     const key=box.className+'|'+txt.textContent,hit=seen.get(key);
     if(!hit&&!main.offsetHeight)return;
     const walk=document.createTreeWalker(txt,NodeFilter.SHOW_TEXT),nodes=[];
