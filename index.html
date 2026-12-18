@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#313133"><title>Triad Bar</title>
@@ -696,6 +696,10 @@ html body #bottomWrap#bottomWrap#bottomWrap #motionIndicator .motion-triangle.do
 html.sus2-on body #bottomWrap#bottomWrap#bottomWrap #motionIndicator #motionThird .motion-triangle.down,html.sus2-on body #bottomWrap#bottomWrap#bottomWrap .deg-arrow-flash.h[data-col="1"] .deg-glyph.c-down{color:#d6405f!important}
 html.sus4-on body #bottomWrap#bottomWrap#bottomWrap #motionIndicator #motionThird .motion-triangle.up,html.sus4-on body #bottomWrap#bottomWrap#bottomWrap .deg-arrow-flash.h[data-col="1"] .deg-glyph.c-up{color:#2f9e57!important}
 </style>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <meta name="theme-color" content="#131b2e" />
 </head>
 <body><main>
 <div class="key-wheel-wrap" aria-label="Circle of fifths key selector"><div class="wheel-disc"><svg id="keyWheel" viewBox="0 0 100 100" role="img" aria-label="Choose a key"></svg></div><div id="modeIndicator" class="mode-indicator" aria-hidden="true"></div></div>
@@ -813,8 +817,9 @@ function accidentalText(value){
   // Standard notation: pairs of sharps/flats are written as double signs, with a single sign for any odd one out
   // (3 sharps = 𝄪♯, 3 flats = 𝄫♭, 4 sharps = 𝄪𝄪), never a row of separate ♯ or ♭ signs.
   if(!value)return '';
-  const n=Math.abs(value),dbl=value>0?'𝄪':'𝄫',one=value>0?'♯':'♭';
-  return dbl.repeat(Math.floor(n/2))+(n%2?one:'');
+  // A double sharp / double flat (or anything beyond) is always shown as that one double sign alone: nothing else is written next to it.
+  const n=Math.abs(value);
+  return n>=2?(value>0?'𝄪':'𝄫'):(value>0?'♯':'♭');
 }
 // Writes an accidental into an element; any double flat (𝄫) goes in its own span so it can be sized separately (see .dbl-flat).
 function fillAccidental(el,text){
@@ -972,10 +977,31 @@ function chordSpelling(notes){
   });
   const spelled={letter:rootLetter,rootAcc,tones};
   // Practical spelling (≈) only respells a triad that contains a double accidental (𝔫 / 𝔪); all other triads stay as they are.
-  if(practicalSpelling&&[rootAcc,...tones.map(t=>t.acc)].some(a=>Math.abs(a)>=2)) {const r=keepRootSimplify(spelled,notes);
+  if(practicalSpelling) {const r=respellEnharmonic(spelled,transposedRootPitch,intervals,steps);
     // remember which notes were double sharps, so ≈ can still point them out
     return {...r,tones:r.tones.map((t,i)=>tones[i]&&tones[i].acc>=2&&!t.acc?{...t,wasDouble:true}:tones[i]&&tones[i].acc<=-2&&!t.acc?{...t,wasDoubleFlat:true}:t)}} // a double flat that became a plain note keeps ONE red flat (wasDoubleFlat)
   return spelled;
+}
+// Enharmonic (≈) respelling. 1) A theoretical root (B♯ E♯ F♭ C♭, or any double sign) becomes its plain 12-tone name; 2) every chord tone is then spelled again from that root with the standard letter steps, so header, root row and tones agree (B♯sus4♯5 -> C F G♯); 3) any tone still written 𝄪 / 𝄫 / E♯ / B♯ / F♭ / C♭ becomes its plain note (D𝄪 -> E, B𝄫 -> A).
+const THEORY_NOTES=new Set(['B1','E1','F-1','C-1']);
+const isOddNote=(L,a)=>Math.abs(a)>=2||THEORY_NOTES.has(L+a);
+function plainNote(pitch,dir){
+  const nat={0:'C',2:'D',4:'E',5:'F',7:'G',9:'A',11:'B'};
+  if(nat[pitch])return {letter:nat[pitch],acc:0};
+  return dir>0?{letter:{1:'C',3:'D',6:'F',8:'G',10:'A'}[pitch],acc:1}:{letter:{1:'D',3:'E',6:'G',8:'A',10:'B'}[pitch],acc:-1};
+}
+function respellEnharmonic(spelled,rootPitch,intervals,steps){
+  const letters=['C','D','E','F','G','A','B'];
+  let letter=spelled.letter,rootAcc=spelled.rootAcc;
+  if(isOddNote(letter,rootAcc)){const p=plainNote(rootPitch,rootAcc);letter=p.letter;rootAcc=p.acc}
+  const li=letters.indexOf(letter);
+  const tones=steps.map((step,i)=>{
+    if(i===0)return {letter,acc:rootAcc};
+    const L=letters[(li+step)%7],pitch=(rootPitch+intervals[i])%12,acc=normalizeAccidental(pitch-naturalPitch[L]);
+    if(isOddNote(L,acc)){const p=plainNote(pitch,acc);return {letter:p.letter,acc:p.acc}}
+    return {letter:L,acc};
+  });
+  return {letter,rootAcc,tones};
 }
 // Practical spelling: the root keeps its name and every other note is written as the plainest note it sounds like (G#+ = G# C E, not G# B# D\ud835\udd2a). A root that itself needs a double accidental still gets the whole chord respelled.
 function keepRootSimplify(spelled,notes){
@@ -1309,15 +1335,19 @@ function applyChordAccidentals(el,groups){
       noteCells[j].dataset.pitch=pitch;
       const ct=chordTones()[j],height=ct.semi+(ct.step>=7?12:0)+rootAlter,wasH=noteCells[j].dataset.height; // height in the stacked chord: 9, 11 and 13 sit an octave up
       noteCells[j].dataset.height=height;
-      const nChanged=pv.n!==tone.letter,aChanged=pv.a!==accidental;
+      let nChanged=pv.n!==tone.letter,aChanged=pv.a!==accidental;
+      if(animOk&&j<had&&pv.n){ // the same note / accidental still slides when its colour changed (e.g. it turned red, pink or gold)
+        if(!nChanged&&pv.nc&&getComputedStyle(noteCells[j]).color!==pv.nc)nChanged=true;
+        if(!aChanged&&(pv.a||accidental)&&pv.ac&&getComputedStyle(accidentalCells[j]).color!==pv.ac)aChanged=true;
+      }
       const keepMark=false; // red 𝄪 before and after (≈ toggled): it does not move
       (chg[i]=chg[i]||[])[j]=!!(chg[i][j]||nChanged||aChanged);
       if(animOk&&j<had&&pv.n&&(nChanged||aChanged)){ // a newly added row (it had no note) just appears // the note and its accidental are one unit: both slide together, same direction, same moment
         let up=true;
         if(pv.p!==null){const d=wasH!==undefined&&+wasH!==height?height-wasH:((pitch-pv.p)%12+18)%12-6;up=d!==0?d>0:(nChanged?((('CDEFGAB'.indexOf(tone.letter)-'CDEFGAB'.indexOf(pv.n))+10)%7)-3>=0:accSign(accidental||pv.a)>0)}
         const sd=slideDir(j,up);
-        slideCell(noteCells[j],pv.n,pv.nc,sd.ax,sd.d);
-        if(!keepMark)slideCell(accidentalCells[j],pv.a,pv.ac,sd.ax,sd.d);
+        if(nChanged)slideCell(noteCells[j],pv.n,pv.nc,sd.ax,sd.d); // only what changed moves: the same note / the same accidental stays still
+        if(aChanged&&!keepMark)slideCell(accidentalCells[j],pv.a,pv.ac,sd.ax,sd.d);
       }
     });
     for(let j=spelling.tones.length;j<noteCells.length;j++){const pv=prev[j];noteCells[j].textContent='';accidentalCells[j].textContent='';noteCells[j].style.color=accidentalCells[j].style.color='';noteCells[j].classList.remove('double-accidental','has-acc','mv-up','mv-down');accidentalCells[j].classList.remove('double-accidental','mv-up','mv-down');delete noteCells[j].dataset.pitch;delete noteCells[j].dataset.height;
@@ -1602,6 +1632,16 @@ function updateSetIcon(){
   const pts=[[m[0]+nx*h,m[1]+ny*h],[m[0]+tx*len,m[1]+ty*len],[m[0]-nx*h,m[1]-ny*h]].map(q=>q.join(',')).join(' ');
   g.innerHTML=`<path d="${d}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"/><polygon points="${pts}" fill="${col}" stroke="none"/>`;
 }
+// Chord quality history: tapping a lit quality button again goes back to the chord that was active before it (instead of switching off and falling to M).
+let prevQ=null,lastQ=null;
+const snapQ=()=>({selectedMode,isMinor,extraMode,addTone,mPicked,susM,dimShape});
+const sameQ=(a,b)=>Object.keys(a).every(k=>a[k]===b[k]);
+function trackQuality(){const c=snapQ();if(!lastQ){lastQ=c;return}if(!sameQ(c,lastQ)){prevQ=lastQ;lastQ=c}}
+function restoreLastQuality(){
+  if(!prevQ||sameQ(prevQ,snapQ()))return false;
+  ({selectedMode,isMinor,extraMode,addTone,mPicked,susM,dimShape}=prevQ);
+  showMotionFromTriadChange();render();return true;
+}
 function render(){
   // Button highlights first, so a later drawing step can never leave a selected button unlit.
   // M and m are mutually exclusive: never both outlined.
@@ -1679,6 +1719,7 @@ function render(){
   // Directional selection: top=major (default), bottom=minor,
   // right=sharp, left=flat. M and m are mutually exclusive: never both outlined.
   updateQualityBox();
+  trackQuality();
 }
 // One invisible shadow plate behind each pad key (same grid cell and size); render() switches it on while its key is active.
 document.querySelectorAll('.swipe-pad .swipe-btn').forEach(b=>{const pl=document.createElement('span');pl.className=b.className+' plate';pl.setAttribute('aria-hidden','true');pl.__btn=b;b.before(pl)});
@@ -2029,6 +2070,7 @@ Object.entries(qualityButtons).forEach(([id,mode])=>{
   const btn=document.getElementById(id);
   btn.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
+    if(btn.classList.contains('active')&&restoreLastQuality())return; // lit button tapped again: back to the previous chord
     const prev=selectedMode;
     if(addValid()){ // M + s2 / m + s4 is lit
       if((mode==='sus2'&&addTone==='add2')||(mode==='sus4'&&addTone==='add4')){addTone=null;mPicked=false;showMotionFromTriadChange();render();return} // the added key goes off: the plain M / m stays
@@ -2101,6 +2143,7 @@ practicalButton.addEventListener('click',activatePractical);
   const btn=document.getElementById('btn'+name);
   btn.addEventListener('click',e=>{
     e.stopPropagation();
+    if((name==='Up'||name==='Down')&&btn.classList.contains('active')&&restoreLastQuality())return; // lit button tapped again: back to the previous chord
     if(name==='Up'){ // M can only be tapped while it is lit, and the tap switches it off: it never lights from a tap
       if(addValid()){if(addTone==='add2'){selectedMode='sus2';addTone=null;isMinor=false;mPicked=false;susM=false;showMotionFromTriadChange();render();return} addTone=null} // M + s2: M goes off, s2 stays alone; M over m + s4: M takes over
       else if(selectedMode==='sus2'&&!extraMode&&!isMinor){selectedMode='major';addTone='add2';mPicked=false;susM=false;showMotionFromTriadChange();render();return} // M tapped under s2: the two join (M + s2)
@@ -2976,6 +3019,7 @@ body.box-top-on #qualityBox:not(.attached) .quality-main{min-height:27px}
       var qs=row.querySelectorAll('.qa');
       [0,1,2].forEach(function(i){
         var q=qs[i];if(!q||!cells[i])return;
+        if(q.querySelector(':scope>.motion-triangle-pair'))return; // the real arrow is already there and slides in itself: no second copy on top
         var o=document.createElement('div');
         if(raNow!=='none'){
           var fc=firstCols[i],fa=fc?fc.querySelector('.note-n .note-acc'):null,ft=fa?fa.textContent:'';
@@ -3008,7 +3052,7 @@ body.box-top-on #qualityBox:not(.attached) .quality-main{min-height:27px}
     });
     // Horizontal bar: the moved notes (third / fifth ...) briefly show their arrow (gold up / pink down) inside their own sharp / flat box; the box's own content fades back in as the arrow fades out.
     var hch=window.__hChanged||[];
-    document.querySelectorAll('#bottomBar .triad-group').forEach(function(g,gi){
+    [].forEach.call([],function(g,gi){ // no temporary arrows over the notes / accidentals of the horizontal bar: arrows only show in the arrow boxes at the ends of the bars
       var st=g.querySelector('.acc-stack');if(!st)return;
       var boxes=st.querySelectorAll('.triad-cell.accidental');
       var pos=[0,1,2].map(function(i){var b=boxes[i];return b?[b.offsetTop,b.offsetHeight]:null}); // read all positions before any write
@@ -3557,12 +3601,6 @@ html .note-col .deg-arrow-flash:not(.h)[data-tc="double"] .deg-glyph.deg-glyph.d
   tag();
 })();
 </script>
-<style id="v_note_letter_matches_acc">
-/* Vertical note bar: a note carrying a flat / sharp / double sign takes the colour of that sign on its letter too (flat pink, sharp gold, double red). Natural notes stay blue. */
-html #noteBar#noteBar .note-n:has(.note-acc.acc-flat){color:#e89bc0!important}
-html #noteBar#noteBar .note-n:has(.note-acc.acc-sharp){color:#f7e0a6!important}
-html #noteBar#noteBar .note-n.double-accidental:has(.note-acc){color:#ff5a52!important}
-</style>
 <style id="v_degrees_all_blue">
 /* Degree boxes: blue font only (no red / pink / gold), and the flat / sharp beside a degree is blue too. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .quality-box .quality-degrees .qd,
@@ -3859,6 +3897,7 @@ html body .note-bar .note-motion .motion-triangle.down.down.down.down.down,html 
   var DUR=180,LET='CDEFGAB';
   var orig=window.renderNoteBar;if(typeof orig!=='function')return;
   function accVal(t){var v=0;for(var i=0;i<t.length;i++){var c=t[i];v+=c==='\u266F'?1:c==='\u266D'?-1:0}return v+((t.match(/\uD834\uDD2A/g)||[]).length*2)-((t.match(/\uD834\uDD2B/g)||[]).length*2)}
+  function accKey(a){return a?a.textContent+(a.classList.contains('was-dbl')?'D':'')+(a.classList.contains('was-dbf')?'F':''):''}
   function clean(el){var c=el.cloneNode(true);c.querySelectorAll('.vslide-ghost').forEach(function(x){x.remove()});c.querySelectorAll('.vslide-in').forEach(function(w){while(w.firstChild)w.parentNode.insertBefore(w.firstChild,w);w.remove()});return c}
   function heights(){try{var rs=(typeof rootAlter==='number'?rootAlter:0);return chordTones().map(function(t){return t.semi+(t.step>=7?12:0)+rs})}catch(_){return[]}}
   // What the bar shows now, taken from the live DOM before it is redrawn.
@@ -3868,7 +3907,7 @@ html body .note-bar .note-motion .motion-triangle.down.down.down.down.down,html 
       ch.querySelectorAll('.note-list .note-col').forEach(function(col,i){
         var n=col.querySelector('.note-n'),d=col.querySelector('.note-deg');if(!n||!d)return;
         var nc=clean(n),dc=clean(d),acc=nc.querySelector('.note-acc'),at=acc?acc.textContent:'',lt=nc.firstChild&&nc.firstChild.nodeType===3?nc.firstChild.nodeValue:'';
-        (out[ci]=out[ci]||[])[i]={nt:nc.textContent,dt:dc.textContent,letter:lt,acc:at,pitch:(naturalPitch[lt]||0)+accVal(at),n:nc,d:dc};
+        (out[ci]=out[ci]||[])[i]={nt:nc.textContent,dt:dc.textContent,letter:lt,acc:at,ak:accKey(acc),pitch:(naturalPitch[lt]||0)+accVal(at),n:nc,d:dc};
       });
     });
     return out;
@@ -3907,6 +3946,38 @@ html body .note-bar .note-motion .motion-triangle.down.down.down.down.down,html 
     var b=g.animate([{translate:'0 0'},{translate:'0 '+(-s*H)+'px'}],{duration:DUR,easing:'ease-in',fill:'forwards'});
     b.onfinish=b.oncancel=done;
   }
+  // Slides only one part of a note box (its letter or its accidental); the other part stays still.
+  function slidePart(cur,oldClone,up,which){
+    if(!cur||!cur.animate)return;
+    var H=memo('h'+cur.className,function(){return Math.max(cur.clientHeight,0)})||27,s=up?1:-1;
+    cur.querySelectorAll('.vslide-ghost').forEach(function(x){x.remove()});
+    var part=null,wrapped=null;
+    if(which==='letter'){var tn=cur.firstChild;if(tn&&tn.nodeType===3){wrapped=document.createElement('span');wrapped.className='vpart';cur.insertBefore(wrapped,tn);wrapped.appendChild(tn);part=wrapped}}
+    else part=cur.querySelector(':scope>.note-acc');
+    var prevOv=cur.style.overflow,prevPos=cur.style.position;
+    cur.style.overflow='hidden';if(memo('p'+cur.className,function(){return getComputedStyle(cur).position})==='static')cur.style.position='relative';
+    var left=0;
+    var restore=function(){
+      if(wrapped&&wrapped.parentNode===cur){while(wrapped.firstChild)cur.insertBefore(wrapped.firstChild,wrapped);wrapped.remove()}
+      cur.querySelectorAll('.vslide-ghost').forEach(function(x){x.remove()});
+      cur.style.overflow=prevOv;cur.style.position=prevPos};
+    var done=function(){left--;if(left<=0)restore()};
+    if(part){left++;var a=part.animate([{translate:'0 '+(s*H)+'px'},{translate:'0 0'}],{duration:DUR,easing:'ease-out'});a.onfinish=a.oncancel=done}
+    var inner=oldClone,hasOld=false;
+    if(inner){
+      if(which==='letter'){var oa=inner.querySelector('.note-acc');if(oa)oa.style.visibility='hidden';hasOld=true}
+      else{var t2=inner.firstChild;if(t2&&t2.nodeType===3){var w2=document.createElement('span');inner.insertBefore(w2,t2);w2.appendChild(t2);w2.style.visibility='hidden'}hasOld=!!inner.querySelector('.note-acc')}
+    }
+    if(hasOld){
+      inner.removeAttribute('id');
+      inner.style.cssText='border:0;margin:0;padding:0;background:transparent;width:100%;height:100%;box-sizing:border-box;opacity:'+(memo('o'+cur.className,function(){return getComputedStyle(cur).opacity})||1);
+      var g=document.createElement('span');g.className='vslide-ghost';
+      g.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none';
+      g.appendChild(inner);cur.appendChild(g);left++;
+      var b=g.animate([{translate:'0 0'},{translate:'0 '+(-s*H)+'px'}],{duration:DUR,easing:'ease-in',fill:'forwards'});b.onfinish=b.oncancel=done;
+    }
+    if(!left)restore();
+  }
   function run(el,prev,prevH,hNow){
     el.querySelectorAll('.note-chord').forEach(function(ch,ci){
       var pc=prev[ci];if(!pc)return;
@@ -3919,13 +3990,14 @@ html body .note-bar .note-motion .motion-triangle.down.down.down.down.down,html 
         if(!nChanged&&!dChanged)return;
         var up=goesUp(o,nw,prevH[i],hNow[i]);
         window.__vRowDir=window.__vRowDir||[];window.__vRowDir[i]=up?1:-1; // +1 = up arrow row, -1 = down arrow row
-        if(nChanged)slide(col,n,o.n,up);
+        if(nChanged)slide(col,n,o.n,up); // vertical bar: the whole label (letter + accidental) slides together
         if(dChanged)slide(col,d,o.d,up);
       });
     });
   }
   window.renderNoteBar=function(groups,measuring){
     var el=document.getElementById('noteBar'),prev=null,prevH=null,sig=null;
+    {var qar=document.getElementById('qualityArrows');if(qar)qar.__qaSig=null} // the redraw below lifts the chord box out and back in: its arrows are rebuilt afterwards
     if(el&&!measuring){
       sig=JSON.stringify(groups);
       // Slide only between two real draws of the same chord set: not on the first draw, a key / set change, or after a size measurement pass left other chords in the bar.
@@ -3937,7 +4009,7 @@ html body .note-bar .note-motion .motion-triangle.down.down.down.down.down,html 
       else{
         el.__vstale=false;el.__vsig=sig;
         var hNow=heights();
-        if(prev)try{run(el,prev,prevH,hNow)}catch(e){console.error(e)}
+        if(prev)try{window.__perfSlide(260);run(el,prev,prevH,hNow)}catch(e){console.error(e)}
         el.__vh=hNow;
       }
     }
@@ -3952,6 +4024,8 @@ html body .note-bar .note-motion .motion-triangle.down.down.down.down.down,html 
     g.animate([{translate:'0 '+(s*H)+'px'},{translate:'0 0'}],{duration:DUR,easing:'ease-out',fill:'both'});
     var inn=f.querySelector('.motion-inner');if(inn&&inn.animate)inn.animate([{translate:'0 '+(s*H)+'px'},{translate:'0 0'}],{duration:DUR,easing:'ease-out',fill:'both'});
   }
+  var perfT=null;
+  window.__perfSlide=function(ms){var h=document.documentElement;h.classList.add('v-sliding');clearTimeout(perfT);perfT=setTimeout(function(){h.classList.remove('v-sliding')},ms||260)};
   var nb=document.getElementById('noteBar');
   if(nb)new MutationObserver(function(list){
     list.forEach(function(m){m.addedNodes.forEach(function(n){
@@ -3994,11 +4068,18 @@ html body #bottomWrap#bottomWrap#bottomWrap .chord-labels .label-acc.acc-flat{co
         var b=g.animate([{translate:'0 0'},{translate:'0 '+(-s*H)+'px'}],{duration:DUR,easing:'ease-in',fill:'forwards'});b.currentTime=elapsed;
         b.onfinish=b.oncancel=function(){g.remove()};
       }
-      clearTimeout(cell.__qaT);cell.__qaT=setTimeout(function(){cell.style.overflow=''},DUR+60-elapsed);
+      clearTimeout(cell.__qaT);cell.__qaT=setTimeout(function(){cell.style.overflow='';cell.getAnimations({subtree:true}).forEach(function(a){a.cancel()});cell.querySelectorAll('.qa-ghost').forEach(function(g){g.remove()})},Math.max(DUR+60-elapsed,0));
     });
+  }
+  var ARR_IDS=['motionRoot','motionThird','motionFifth','motionSeventh','motionNinth','motionEleventh','motionThirteenth'];
+  function arrowSig(){
+    var n=chordIntervals().length;
+    return n+'|'+(window.__boxPreviewing?1:0)+'|'+ARR_IDS.slice(0,n).map(function(id){var A=document.getElementById(id);return A?arrowHTML(A):''}).join('~');
   }
   window.fillQualityArrows=function(){
     var ar=document.getElementById('qualityArrows'),old=null;
+    // Several redraw steps ask for the same arrows in one change: rebuilding them each time cancelled and restarted the slide (lag, flicker). Same arrows = leave the row alone.
+    if(ar){var sig=arrowSig();if(sig===ar.__qaSig&&ar.childElementCount)return;ar.__qaSig=sig}
     if(ar&&ar.__qaLast)old=ar.__qaLast;
     var r=orig.apply(this,arguments);
     if(!ar)return r;
@@ -4013,7 +4094,7 @@ html body #bottomWrap#bottomWrap#bottomWrap .chord-labels .label-acc.acc-flat{co
         }
       }
       ar.__qaPrev=!!window.__boxPreviewing;
-      if(specs.length){ar.__qaPlay={specs:specs,t0:t};play(ar,specs,0)}
+      if(specs.length){ar.__qaPlay={specs:specs,t0:t};if(window.__perfSlide)window.__perfSlide(260);play(ar,specs,0)}
       else if(ar.__qaPlay&&t-ar.__qaPlay.t0<DUR){ // the arrows were redrawn mid-slide (several calls per change): carry the running slide onto the new elements
         play(ar,ar.__qaPlay.specs.map(function(s){return{i:s.i,up:s.up,old:s.old}}),t-ar.__qaPlay.t0);
       }
@@ -4055,7 +4136,7 @@ html body #qualityBox2 .qa-ghost{display:flex!important}
         var b=g.animate([{translate:'0 0'},{translate:'0 '+(-s*H)+'px'}],{duration:DUR,easing:'ease-in',fill:'forwards'});b.currentTime=elapsed;
         b.onfinish=b.oncancel=function(){g.remove()};
       }
-      clearTimeout(cell.__qaT);cell.__qaT=setTimeout(function(){cell.style.overflow=''},Math.max(DUR+60-elapsed,0));
+      clearTimeout(cell.__qaT);cell.__qaT=setTimeout(function(){cell.style.overflow='';cell.getAnimations({subtree:true}).forEach(function(a){a.cancel()});cell.querySelectorAll('.qa-ghost').forEach(function(g){g.remove()})},Math.max(DUR+60-elapsed,0));
     });
   }
   window.mirrorQualityBox=function(){
@@ -4128,6 +4209,20 @@ html body #qualityBox2 .qa-ghost{display:flex!important}
   });
 })();
 </script>
+<style id="v_qbox_not_bold">
+/* Chord type label in both chord boxes (attached and separate): regular weight, the same as the note names. */
+html body .quality-box .quality-text,html body .quality-box .quality-text *{font-weight:500!important}
+</style>
+<style id="v_M_glass_with_alter">
+/* # or b together with a lit M: M sinks under the glass (blurred, flat) and keeps its gold outline, the same look as the M implied by + (and the m implied by dim). */
+.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad:has(#btnUp.active):has(#btnRight.active,#btnLeft.active) #btnUp,.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad:has(#btnUp.active):has(#btnRight.active,#btnLeft.active) #btnUp:active{z-index:0!important;filter:blur(.8px)!important;border-color:#f7e0a6!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.22),inset 0 0 12px rgba(0,0,0,.4),0 0 3px rgba(255,226,130,.7)!important}
+/* Same for m: # or b together with a lit m puts m under the glass with the gold outline. */
+.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad:has(#btnDown.active):has(#btnRight.active,#btnLeft.active) #btnDown,.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad.swipe-pad:has(#btnDown.active):has(#btnRight.active,#btnLeft.active) #btnDown:active{z-index:0!important;filter:blur(.8px)!important;border-color:#f7e0a6!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.22),inset 0 0 12px rgba(0,0,0,.4),0 0 3px rgba(255,226,130,.7)!important}
+</style>
+<style id="v_slide_perf">
+/* While notes / arrows slide, the frosted blur layers over them are switched off (they were re-blurred every frame); they come back the moment the slide ends. */
+html.v-sliding #glassNote,html.v-sliding .quality-box,html.v-sliding #bottomWrap .bar-row{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
 <style id="v_vbar_fast_shadow">
 /* A drop-shadow filter on the vertical bar is re-rendered for the whole bar on every slide frame. Use the same box-shadow as the horizontal bar. */
 html body #noteBar#noteBar{filter:none!important;box-shadow:0 3px 3px rgba(0,0,0,.4),0 1px 1px rgba(0,0,0,.3)!important}
@@ -4161,11 +4256,6 @@ html body #bottomWrap#bottomWrap#bottomWrap .triad-bar .note-stack .triad-cell.h
 </style>
 <style id="v_approx_in_pad">
 /* The ≈ button lives in the empty lower-left corner of the triad pad (the notch of its outline): its own rounded square, key-sized, travelling with the pad. */
-html body .swipe-pad:not(.ext-pad) .practical-btn{position:relative!important;left:0!important;top:0!important;grid-column:3!important;grid-row:4!important;justify-self:start!important;align-self:start!important;margin:7px 0 0 7px!important;width:31px!important;height:31px!important;border-radius:8px!important;scale:-1 1;z-index:50} /* smaller, with a clear gap to the outline on every side */
-html body .swipe-pad:not(.ext-pad) .practical-btn .approx-icon{width:16px;height:13.6px}
-/* The bar-switch button sits in the empty top corner of the pad, mirrored from the ≈ one: same size, same gap to the outline. */
-html body .swipe-pad:not(.ext-pad) #btnBars{position:relative!important;left:0!important;top:0!important;grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:start!important;margin:-4px 0 0 -4px!important;width:31px!important;height:31px!important;border-radius:8px!important;scale:-1 1;z-index:50}
-html body .swipe-pad:not(.ext-pad) #btnBars .wheel-icon{width:18px;height:18px}
 /* Box labels: part of each pad, so they travel with it. Times New Roman, cream like the key faces, with the keys' dark edge shadow. */
 .pad-label{position:absolute;left:50%;z-index:60;pointer-events:none;user-select:none;-webkit-user-select:none;white-space:nowrap;font:400 20px/1 Arial,Helvetica,sans-serif;letter-spacing:.2px;color:#f7e0a6;text-shadow:0 2px 0 #080d17,0 4px 6px rgba(0,0,0,.55)}
 html body .swipe-pad:not(.ext-pad) .pad-label{left:80px;bottom:173px;translate:-50% 0;scale:-1 1} /* the triad pad is mirrored, so the label is mirrored back; 6px above the outline */
@@ -4175,8 +4265,6 @@ html body #extPad .pad-label{bottom:calc(100% + 6px);translate:-50% 0}
 <script id="v_approx_in_pad_js">
 (function(){
   var b=document.getElementById('btnPractical'),pad=document.querySelector('.swipe-pad:not(.ext-pad)');if(!b||!pad)return;
-  pad.appendChild(b);
-  var bb=document.getElementById('btnBars');if(bb)pad.appendChild(bb);
   function label(el,t){if(!el||el.querySelector('.pad-label'))return;var l=document.createElement('span');l.className='pad-label';l.textContent=t;l.setAttribute('aria-hidden','true');el.appendChild(l)}
   label(pad,'Triads');label(document.getElementById('extPad'),'Extensions');
   // every rule written for ".circle-stack .practical-btn" (look, active ring, shadows) is copied for the pad, so the button keeps its look
@@ -4193,3 +4281,4 @@ html body #extPad .pad-label{bottom:calc(100% + 6px);translate:-50% 0}
 })();
 </script>
 </body></html>
+
