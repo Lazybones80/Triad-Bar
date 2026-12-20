@@ -15,7 +15,7 @@ main{width:100%;height:100%;background:var(--bg)}
 .mode-indicator{display:none!important}
 
 .bars-area{position:fixed;inset:0;z-index:10;pointer-events:none}
-.bar-wrap{position:fixed;width:calc(100% - 16px);left:8px;right:auto;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.bar-wrap{position:fixed;width:var(--barw,calc(100% - 16px));left:8px;right:auto;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none}
 #bottomWrap{top:56px}
 .chord-labels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;height:30px;align-items:center;margin-bottom:2px;color:#6cc4ff;font-size:var(--font);font-weight:500;text-align:center;line-height:1}
 .chord-label{display:block;min-width:0;width:100%;height:100%;position:relative;overflow:visible;white-space:nowrap}
@@ -700,6 +700,24 @@ html.sus4-on body #bottomWrap#bottomWrap#bottomWrap #motionIndicator #motionThir
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <meta name="theme-color" content="#131b2e" />
+<style id="v_switched_red">
+/* Any note that has been switched out is shown with a red LETTER in both bars. Accidentals are untouched and keep their own colours (flat pink, sharp gold, double red). */
+html body #noteBar#noteBar#noteBar .note-n.switched,html body #noteBar#noteBar#noteBar .note-n.switched.has-acc,html body #noteBar#noteBar#noteBar .note-n.switched.double-accidental{color:#ff5a52!important}
+html body #noteBar#noteBar#noteBar .note-n.switched .note-acc.acc-sharp{color:#f7e0a6!important}
+html body #noteBar#noteBar#noteBar .note-n.switched .note-acc.acc-flat{color:#e89bc0!important}
+</style>
+<style id="v_approx_faces_swapped">
+/* Simplify (≈) button faces, swapped. First state (double accidentals showing, button not yet pressed): plain face with a RED ≈ and no ring. After pressing it (respelling in use): red ring with a GOLD ≈. */
+html body #btnPractical#btnPractical#btnPractical.red-hint:not(.active){border-color:rgba(170,200,255,.45)!important;box-shadow:inset 2px 2px 4px #ffffff22,inset -3px -3px 5px #0008,0 3px 0 #080d17,0 5px 9px #0008!important}
+html body #btnPractical#btnPractical#btnPractical.red-hint:not(.active):active{box-shadow:inset 2px 2px 4px #ffffff18,inset -2px -2px 4px #0008,0 1px 0 #080d17,0 3px 6px #0008!important}
+html body #btnPractical#btnPractical#btnPractical.red-hint:not(.active) .approx-icon{stroke:#ff5a52!important}
+html body #btnPractical#btnPractical#btnPractical.active.in-use{border-color:#ff5a52!important;box-shadow:inset 2px 2px 4px #ffffff22,inset -3px -3px 5px #0008,0 3px 0 #080d17,0 5px 9px #0008!important}
+html body #btnPractical#btnPractical#btnPractical.active.in-use:active{box-shadow:inset 2px 2px 4px #ffffff18,inset -2px -2px 4px #0008,0 1px 0 #080d17,0 3px 6px #0008!important}
+html body #btnPractical#btnPractical#btnPractical.active.in-use .approx-icon{stroke:#f7e0a6!important}
+html body #btnPractical#btnPractical#btnPractical.active.red-hint{box-shadow:inset 2px 2px 4px #ffffff22,inset -3px -3px 5px #0008,0 3px 0 #080d17,0 5px 9px #0008!important}
+html body #btnPractical#btnPractical#btnPractical.active.red-hint:active{box-shadow:inset 2px 2px 4px #ffffff18,inset -2px -2px 4px #0008,0 1px 0 #080d17,0 3px 6px #0008!important}
+html body #btnPractical#btnPractical#btnPractical.active.red-hint .approx-icon{stroke:#f7e0a6!important}
+</style>
 </head>
 <body><main>
 <div class="key-wheel-wrap" aria-label="Circle of fifths key selector"><div class="wheel-disc"><svg id="keyWheel" viewBox="0 0 100 100" role="img" aria-label="Choose a key"></svg></div><div id="modeIndicator" class="mode-indicator" aria-hidden="true"></div></div>
@@ -1286,8 +1304,14 @@ function triadMovement(){
 // Sizes / styles the slides need are the same every time: measure once, so starting a slide never forces a re-layout. Cleared on resize.
 const slideMemo=new Map();function memo(k,f){let v=slideMemo.get(k);if(!v){v=f();if(v)slideMemo.set(k,v)}return v}
 addEventListener('resize',()=>slideMemo.clear());
+// A chord tone is "switched out" when a respelling moved it onto a different letter than the plain major triad would use. The new note's LETTER is red (accidentals keep their own colour).
+function switchedOut(rootLetter,tone,j){
+  const ct=chordTones()[j];if(!ct||j===addColumn())return false;
+  if(j===1||(bothSus()&&j===2)||ct.step===1||ct.step===3)return false; // the middle (3rd / sus) row is never highlighted
+  const L='CDEFGAB';return L.indexOf(tone.letter)!==(L.indexOf(rootLetter)+ct.step)%7;
+}
 function slideDir(j,up){
-  const c=window.__hCause,ax='y',d=c==='sharp'?1:c==='flat'?-1:(up?1:-1);
+  const c=window.__hCause,ax=c?'x':'y',d=c==='sharp'?1:c==='flat'?-1:(up?1:-1);
   (window.__rowDir=window.__rowDir||[])[j]=d;(window.__rowAxis=window.__rowAxis||[])[j]=ax;
   return {ax,d};
 }
@@ -1307,7 +1331,7 @@ function slideCell(cell,oldText,oldColor,ax,d){
   }
 }
 function applyChordAccidentals(el,groups){
-  const mv=triadMovement(),accSign=t=>/\u266F|\uD834\uDD2A/.test(t)?1:-1; // sharp / double sharp = right side, flat = left side
+  const mv=triadMovement(),crossAdd=addColumn(),crossSus=bothSus()?2:1,accSign=t=>/\u266F|\uD834\uDD2A/.test(t)?1:-1; // sharp / double sharp = right side, flat = left side
   const sig=JSON.stringify(groups),animOk=el.__sig===sig;el.__sig=sig; // no sliding on the first draw or when the chord set / key itself changes
   const nowT=Date.now(),chg=(nowT-(window.__hChangedT||0)<600&&window.__hChanged)?window.__hChanged:[];window.__hChangedT=nowT;window.__hChanged=chg; // chg[group][row] = that box's note or accidental changed (the arrow flash skips these)
   [...el.querySelectorAll('.triad-group')].forEach((group,i)=>{
@@ -1326,8 +1350,9 @@ function applyChordAccidentals(el,groups){
       fillAccidental(accidentalCells[j],accidental);
       noteCells[j].classList.toggle('double-accidental',isDouble);
       noteCells[j].classList.toggle('has-acc',!!accidental&&!isDouble);
-      [noteCells[j],accidentalCells[j]].forEach(c=>{c.classList.toggle('mv-up',j<mv.length&&mv[j]>0);c.classList.toggle('mv-down',j<mv.length&&mv[j]<0)}); // a row whose arrow moved takes the arrow's colour
+      [noteCells[j],accidentalCells[j]].forEach(c=>{c.classList.toggle('mv-up',j<mv.length&&mv[j]>0);c.classList.toggle('mv-down',j<mv.length&&mv[j]<0);c.classList.toggle('crossed',j!==1&&!(bothSus()&&j===2)&&((j<mv.length&&j!==crossAdd&&(Math.abs(mv[j])>=2||(j===crossSus&&hasQ('sus4'))))||switchedOut(spelling.letter,tone,j)))}); // a row whose arrow moved takes the arrow's colour; a tone that crossed into another note (same rule as the red inner arrow: moved 2+ semitones, or sus4's 3rd -> 4th) is red: it is no longer the original chord tone
       accidentalCells[j].classList.toggle('double-accidental',isDouble);
+      accidentalCells[j].classList.toggle('dsharp',isDouble&&accidental.includes('\uD834\uDD2A'));accidentalCells[j].classList.toggle('dflat',isDouble&&accidental.includes('\uD834\uDD2B'));
       const col=isDouble?'':noteColor(tone.letter,tone.acc); // red (double accidentals) comes from the CSS class
       noteCells[j].style.color=col;accidentalCells[j].style.color=col;
       // Slide whatever changed in this box.
@@ -1350,7 +1375,7 @@ function applyChordAccidentals(el,groups){
         if(aChanged&&!keepMark)slideCell(accidentalCells[j],pv.a,pv.ac,sd.ax,sd.d);
       }
     });
-    for(let j=spelling.tones.length;j<noteCells.length;j++){const pv=prev[j];noteCells[j].textContent='';accidentalCells[j].textContent='';noteCells[j].style.color=accidentalCells[j].style.color='';noteCells[j].classList.remove('double-accidental','has-acc','mv-up','mv-down');accidentalCells[j].classList.remove('double-accidental','mv-up','mv-down');delete noteCells[j].dataset.pitch;delete noteCells[j].dataset.height;
+    for(let j=spelling.tones.length;j<noteCells.length;j++){const pv=prev[j];noteCells[j].textContent='';accidentalCells[j].textContent='';noteCells[j].style.color=accidentalCells[j].style.color='';noteCells[j].classList.remove('double-accidental','has-acc','mv-up','mv-down','crossed');accidentalCells[j].classList.remove('double-accidental','mv-up','mv-down','crossed');delete noteCells[j].dataset.pitch;delete noteCells[j].dataset.height;
       if(pv.n||pv.a)(chg[i]=chg[i]||[])[j]=true;
       if(animOk&&(pv.n||pv.a)){const sd=slideDir(j,true);if(pv.n)slideCell(noteCells[j],pv.n,pv.nc,sd.ax,sd.d);if(pv.a)slideCell(accidentalCells[j],pv.a,pv.ac,sd.ax,sd.d)}}
   });
@@ -1427,9 +1452,10 @@ function renderNoteBar(groups,measuring){
       n.append(t.letter);
       
       const accTxt=accidentalText(t.acc);
-      if(accTxt){n.classList.add('has-acc');const ac=document.createElement('span');ac.className='note-acc';fillAccidental(ac,accTxt);n.append(ac)} // accidental drawn 3px smaller than the note letter
+      if(accTxt){n.classList.add('has-acc');const ac=document.createElement('span');ac.className='note-acc';if(Math.abs(t.acc)>=2)ac.classList.add(t.acc>0?'dsharp':'dflat');fillAccidental(ac,accTxt);n.append(ac)} // accidental drawn 3px smaller than the note letter
       else if(t.wasDouble){n.classList.add('has-acc');const ac=document.createElement('span');ac.className='note-acc was-dbl';n.append(ac)}
       else if(t.wasDoubleFlat){n.classList.add('has-acc');const ac=document.createElement('span');ac.className='note-acc was-dbf';ac.textContent='\u266D';n.append(ac)}
+      if(switchedOut(sp.letter,t,i))n.classList.add('switched'); // a note that replaced another: red letter, accidental keeps its colour
       if(Math.abs(t.acc)>=2)n.classList.add('double-accidental'); // letters stay blue (CSS); only the accidental beside them is coloured
       const d=document.createElement('span');d.className='note-deg';if(chordIndex<groups.length-1)d.classList.add('degree-rule');fillDegree(d,degrees[i]);
       col.append(n,d);list.appendChild(col);
@@ -1655,6 +1681,9 @@ function render(){
   document.getElementById('btnRight').classList.toggle('active',rootAlter===1);
   document.getElementById('btnLeft').classList.toggle('active',rootAlter===-1);
   document.getElementById('btnPractical').classList.toggle('active',practicalSpelling);
+  {let inUse=false; // the ≈ icon is red only while it is really respelling something in the chords on the bar; otherwise it shows its default face (the mode itself stays on)
+   if(practicalSpelling){try{const g=showAltTriads?groupsTop:groupsBottom,keep=practicalSpelling;practicalSpelling=true;const on=g.map(n=>JSON.stringify(chordSpelling(n)));practicalSpelling=false;const off=g.map(n=>JSON.stringify(chordSpelling(n)));practicalSpelling=keep;inUse=on.some((x,i)=>x!==off[i])}catch(_){practicalSpelling=true}}
+   document.getElementById('btnPractical').classList.toggle('in-use',inUse)}
   document.getElementById('btnSus2').classList.toggle('active',hasQ('sus2')||addTone==='add2');
   document.getElementById('btnSus4').classList.toggle('active',hasQ('sus4')||addTone==='add4');
   document.getElementById('btnAug').classList.toggle('active',hasQ('augmented'));
@@ -1775,7 +1804,7 @@ function lockNoteBarSize(){
   (window.requestIdleCallback?requestIdleCallback(step,{timeout:600}):setTimeout(step,200));
   return;
 }
-function fit(){const w=window.innerWidth;const cell=Math.min(44,(w-18)/14);/* capped so the bar stays short on wide screens and never reaches the wheel */document.documentElement.style.setProperty('--cell',`${cell}px`);document.documentElement.style.setProperty('--cw',`${(w-34)/16}px`);document.documentElement.style.setProperty('--font',`${Math.max(12,Math.min(28,cell*.68))}px`)}fit();try{alignLabels()}catch(_){} /* the labels were first aligned before fit() set the real font size, so they sat too far right until load: align again now */ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{alignLabels()}catch(_){}});let __lastW=innerWidth;window.addEventListener('resize',()=>{if(innerWidth===__lastW){try{keepLabelsOnScreen()}catch(_){}return}__lastW=innerWidth;fit();lockNoteBarSize();alignLabels();try{keepLabelsOnScreen()}catch(_){}});
+function fit(){const w=Math.min(window.innerWidth,634);/* chord bar is a FIXED size: it never grows past its 634px layout (cells ~square), so on wide windows it stays put instead of stretching; narrower screens still shrink it to fit */document.documentElement.style.setProperty('--barw',`${w-16}px`);const cell=Math.min(44,(w-18)/14);/* capped so the bar stays short on wide screens and never reaches the wheel */document.documentElement.style.setProperty('--cell',`${cell}px`);document.documentElement.style.setProperty('--cw',`${(w-34)/16}px`);document.documentElement.style.setProperty('--font',`${Math.max(12,Math.min(28,cell*.68))}px`)}fit();try{alignLabels()}catch(_){} /* the labels were first aligned before fit() set the real font size, so they sat too far right until load: align again now */ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{alignLabels()}catch(_){}});let __lastW=innerWidth;window.addEventListener('resize',()=>{if(innerWidth===__lastW){try{keepLabelsOnScreen()}catch(_){}return}__lastW=innerWidth;fit();lockNoteBarSize();alignLabels();try{keepLabelsOnScreen()}catch(_){}});
 // Fixed arrows in the formula box travel with their row: the old arrow leaves and the new one enters together, in the same direction and at the same speed as the row's notes.
 function syncAnim(a){ // slides created together start together on the first frame that can show them. The start time is not back-dated: that cut off the beginning of the slide when the redraw was slow
   return a;
@@ -3846,7 +3875,7 @@ html body .quality-box .quality-text,html body .quality-box .quality-text *{colo
 </style>
 <style id="v_approx_red_when_active">
 /* Simplify (≈) button: while it is on, its two wavy lines are red (the same red as the red-hint outline and accidentals). Off: gold as before. */
-.circle-stack .practical-btn.active .approx-icon{stroke:#ff5a52}
+.circle-stack .practical-btn.active.in-use .approx-icon{stroke:#ff5a52}
 </style>
 <style id="v_vertical_arrows_same_shape">
 /* Vertical note bar + chord (quality) box: their up / down triangles use the exact same square box as the horizontal bar's triangles (--hbar-arrow, no stretch), so the shape is identical. Directions are unchanged. */
@@ -4253,6 +4282,10 @@ html body #noteBar#noteBar#noteBar .note-n .note-acc.was-dbf{color:#ff5a52!impor
 html body #bottomWrap#bottomWrap#bottomWrap .triad-bar .acc-stack .triad-cell.was-dbf.was-dbf,html body #bottomWrap#bottomWrap#bottomWrap .triad-bar .acc-stack .triad-cell.was-dbf.was-dbf.mv-down,html body #bottomWrap#bottomWrap#bottomWrap .triad-bar .acc-stack .triad-cell.was-dbf.was-dbf.mv-up{color:#ff5a52!important}
 html body #noteBar#noteBar#noteBar .note-n:has(.note-acc.was-dbf.was-dbf){color:var(--blue)!important} /* the red flat is only an indicator, not a real flat: the letter stays blue */
 html body #bottomWrap#bottomWrap#bottomWrap .triad-bar .note-stack .triad-cell.has-acc{color:var(--blue)!important}
+</style>
+<style id="v_h_crossed_red">
+/* Horizontal bar: a chord tone that has crossed into another note (moved 2+ semitones, or sus4's 4th) is no longer the original chord tone: the LETTER turns red; accidentals keep their standard colour. */
+html body #bottomWrap#bottomWrap#bottomWrap .triad-bar .note-stack .triad-cell.crossed.crossed{color:#ff5a52!important}
 </style>
 <style id="v_approx_in_pad">
 /* The ≈ button lives in the empty lower-left corner of the triad pad (the notch of its outline): its own rounded square, key-sized, travelling with the pad. */
