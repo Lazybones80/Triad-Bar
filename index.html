@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#181f30"><title>Triad Bar</title>
@@ -1150,7 +1150,7 @@ function renderChordLabels(el,groups){
   el.classList.toggle('ext-on',extOn());
   el.classList.toggle('full-size',(seventh==='maj7'||extOn()||((hasQ('sus2')||hasQ('sus4'))&&!!seventh))); // # or b with maj7 / 9 / 11 / 13, or with s2 / s4 + 7 / 6: default label size (sus and sus2 labels match)
   el.classList.toggle('sharp-aug-maj7',rootAlter>0&&selectedMode==='augmented'&&seventh==='maj7'); // # + and maj7 all active
-  el.classList.toggle('sharp-aug-ext-alt',rootAlter>0&&selectedMode==='augmented'&&seventh==='maj7'&&extOn()&&(ext===11||ext===13)); // # , + , maj7 and 11 (or 13) all active: the text after the # is angled
+  el.classList.toggle('sharp-aug-ext-alt',false&&rootAlter>0&&selectedMode==='augmented'&&seventh==='maj7'&&extOn()&&(ext===11||ext===13)); // # , + , maj7 and 11 (or 13) all active: the text after the # is angled
   el.classList.toggle('aug-maj13',rootAlter===0&&selectedMode==='augmented'&&seventh==='maj7'&&extOn()&&ext===13); // + , maj7 and 13 active, natural roots
   el.classList.toggle('sharp-aug-b7-13',rootAlter>0&&selectedMode==='augmented'&&seventh==='b7'&&extOn()&&ext===13); // # + 7 and 13 all active: the text after the # is 2px smaller
   el.classList.toggle('flat-aug-maj7',rootAlter<0&&selectedMode==='augmented'&&seventh==='maj7'&&!extOn()); // b + and maj7 active, no extension: text after the b 2px smaller, the b 1px larger
@@ -1167,7 +1167,7 @@ function renderChordLabels(el,groups){
   el.classList.toggle('dim-ext-alt',dimExtAlt);
   const accDimMaj7=rootAlter!==0&&selectedMode==='diminished'&&!isMinor&&seventh==='maj7'&&!extOn(); // # or b + dim + maj7, no extension (Gbmaj7b5 / G#maj7b5): the text after the accidental is angled
   const accDimSev=rootAlter!==0&&selectedMode==='diminished'&&!isMinor&&(seventh==='b7'||seventh==='6'); // # or b + dim + 7 (or 6), alone or with 9 / 11 / 13 (8 states: G#7b5, Gb9b5, G#13b5 ...): the text after the accidental is angled
-  const angledLabels=true; // every label in every state is angled (the old per-state conditions are kept below for reference)
+  const angledLabels=false; // labels are never angled any more (was: every label in every state is angled (the old per-state conditions are kept below for reference)
   const angledLabelsOld=accDimSev||accDimMaj7||augMinExtAlt||dimExtAlt||overAngled||selectedMode==='sus2'||sharpMin7Ext||sharpMaj7Plain||(selectedMode==='sus4'&&(!!seventh||!!ext))||sharpFlatMaj7Ext||flatAugMaj7; // every sus4 label is angled whenever a purple button (7/maj7/6/9/11/13) is active; every sus2 label is angled, including s2 on its own; #m7 / bm7 + 11 / 13 are angled too
   el.classList.toggle('sus-maj7-alt',angledLabels);
   el.classList.toggle('sus-maj7-sharp',angledLabels&&rootAlter>0&&!(selectedMode==='augmented'&&seventh==='maj7'&&extOn()&&ext===9)); // the same states, with a sharp (not a flat); #+maj7+9 is left out so its sharp sits at the same height as the +#11 / +#13 sharps
@@ -1184,13 +1184,12 @@ function renderChordLabels(el,groups){
 
     const spelling=chordSpelling(notes);
     root.textContent=spelling.letter;
-    if(spelling.rootAcc!==0&&Math.abs(spelling.rootAcc)<2)root.classList.add('has-acc');
     // Whole label (root, accidental, quality text) takes the colour of its chord's root note, as in the note boxes below.
     if(Math.abs(spelling.rootAcc)>=2)rootAcc.classList.add('double-accidental');else rootAcc.style.color=noteColor(spelling.letter,spelling.rootAcc);
 
     const acc=document.createElement('span');
     acc.className='label-acc';
-    fillAccidental(acc,accidentalText(spelling.rootAcc));
+    fillAccidental(acc,''); // the labels above the bar show only the plain note letters: no sharp / flat
 
     const suffix=document.createElement('span');
     suffix.className='label-suffix';
@@ -1215,6 +1214,11 @@ function renderChordLabels(el,groups){
     }else{let sm_;if((sm_=/^maj(\d+)$/.exec(sfx))){suffix.append('maj');const sv=document.createElement('span');sv.className='sev';sv.textContent=sm_[1];suffix.append(sv)}else if((sm_=/^\+M(\d+)$/.exec(sfx))){suffix.append('+');const m7=document.createElement('span');m7.className='m7';m7.textContent='M'+sm_[1];suffix.append(m7)}else if((sm_=/^mM(\d+)$/.exec(sfx))){const mm=document.createElement('span');mm.className='mm';mm.textContent='mM';suffix.append(mm,sm_[1])}else suffix.textContent=extraMode?sfx:sfx.replace('sus4','sus');if(sfx.length>=4)suffix.classList.add('long-sfx');if(/^maj\d+$/.test(sfx)||/sus/.test(sfx))suffix.classList.add('maj-sfx')}
     if((/sus/.test(sfx)&&!susMatch)||/add/.test(sfx))suffix.classList.add('sus-combo'); // sus + an added note: the whole name is as small as the plain sus word
 
+    { // top labels show only the root, its sharp / flat, and + (augmented) or * (any other quality); the full name is in the fixed label under the notch
+      const full=chordSuffix();
+      suffix.className='label-suffix';
+      suffix.textContent=''; // top labels show only the note (root + its sharp / flat): no quality text or icons any more
+    }
     rootAcc.append(root,acc,suffix);
     label.appendChild(rootAcc);
     el.appendChild(label);
@@ -1248,7 +1252,7 @@ function alignLabels(){
   {const need=els.map((el,i)=>{const r=el.getBoundingClientRect(),next=els[i+1];
      if(next)return r.right>next.querySelector('.label-root').getBoundingClientRect().left-7;
      return r.right>barRight-7});
-   if(need.some(Boolean))need.fill(true); // one or the other: if every label fits level, all stay level; if any would crowd its neighbour, all are angled
+   need.fill(false); /* never angle */ if(false)need.fill(true); // one or the other: if every label fits level, all stay level; if any would crowd its neighbour, all are angled
    els.forEach((el,i)=>{if(need[i])el.classList.add('angled')})}
   // Joined pairs have the longest names (M13sus2sus4, G#M13sus4#5 ...): if a label would run off the screen, every label's text shrinks together until it fits.
   if(labBox){
@@ -1456,6 +1460,7 @@ function renderNoteBar(groups,measuring){
       else if(t.wasDouble){n.classList.add('has-acc');const ac=document.createElement('span');ac.className='note-acc was-dbl';n.append(ac)}
       else if(t.wasDoubleFlat){n.classList.add('has-acc');const ac=document.createElement('span');ac.className='note-acc was-dbf';ac.textContent='\u266D';n.append(ac)}
       if(switchedOut(sp.letter,t,i))n.classList.add('switched'); // a note that replaced another: red letter, accidental keeps its colour
+      {const m=triadMovement()[i]||0;n.classList.toggle('mv-up',m>0);n.classList.toggle('mv-down',m<0)}
       if(Math.abs(t.acc)>=2)n.classList.add('double-accidental'); // letters stay blue (CSS); only the accidental beside them is coloured
       const d=document.createElement('span');d.className='note-deg';if(chordIndex<groups.length-1)d.classList.add('degree-rule');fillDegree(d,degrees[i]);
       col.append(n,d);list.appendChild(col);
@@ -1547,11 +1552,10 @@ function updateQualityBoxCore(){
     const sn=document.createElement('span');sn.className='sus-num';sn.textContent=sm[2];
     if(sm[2]==='4')txt.append(sw);else txt.append(sw,sn); // sus4 shows only "sus"
   }else if(/sus|add/.test(sfx)){const sc=document.createElement('span');sc.className='sus-combo';sc.textContent=extraMode?sfx:sfx.replace('sus4','sus');txt.append(sc)} // sus + an added note: as small as the plain sus word
-  else if((ad=/^(m?)(\+|\u00B0)$/.exec(sfx))){if(ad[1])txt.append(ad[1]);txt.append(ad[2]==='+'?'aug':'dim')} // plain aug / dim: the word; once a 7 / 9 / 11 / 13 is added the + and \u00B0 icons are used (they fit)
+  else if((ad=/^(m?)(\+|\u00B0)$/.exec(sfx))){if(ad[1])txt.append(ad[1]);txt.append(ad[2]==='+'?(ad[1]?'+':'augmented'):(ad[1]?'dim':'diminished'))} // plain aug / dim triad: the full word (augmented / diminished); once a 7 / 9 / 11 / 13 is added the + and \u00B0 icons are used (they fit)
   else{ // maj / min spelled out while the label stays short (5 characters or fewer with a sharp / flat); longer labels keep M / m
     let w=sfx.replace('sus4','sus');
-    const wm=/^(M|m)(\d*)$/.exec(sfx);
-    if(wm){const full=(wm[1]==='M'?'maj':'min')+wm[2];if(full.length+(rootAlter?1:0)<=5)w=full}
+    if(sfx==='M')w='major';else if(sfx==='m')w='minor'; // the full words only for a plain major / minor triad; m7, maj7 ... keep their short names
     txt.append(w);
   } // the box uses the same + and \u00B0 symbols as the pad and the chord labels // the quality box spells out aug / dim instead of + and ° (only here)
   // Degree labels of the current chord (R 3 5 b7 9 13 ...), one per note column.
@@ -1560,6 +1564,67 @@ function updateQualityBoxCore(){
   fillQualityArrows();tintDegreeColumns();
   fitQualityText(box,txt);
   mirrorQualityBox();syncQualityAttach();
+  try{syncFixedQuality()}catch(_){}
+}
+// Fixed copy of the quality name (aug, dim, sus, M, m7 ...), centred just below the iPhone notch; 10px larger than the quality box text.
+function syncFixedQuality(){
+  if(window.__boxPreviewing)return;
+  const src=document.getElementById('qualityText'),host=document.getElementById('fixedQuality');if(!src||!host)return;
+  const dst=host.firstElementChild;
+  const t=src.textContent||'';
+  // A plain augmented / diminished name is just the word. With a sharp or flat in front of it (\u266Faugmented, \u266Ddiminished) the word is replaced by + / \u00B0 next to the accidental.
+  const plain=/^[\u266F\u266D]?(augmented|diminished)$/.test(t);
+  const collapsed=plain&&/^[\u266F\u266D]/.test(t);
+  const kind=collapsed?(/augmented$/.test(t)?'+':'\u00B0'):''; // no separate symbol at the right: + / \u00B0 appear only as part of the label
+  const sig=[collapsed,kind,src.innerHTML,innerWidth].join('|');
+  if(host.dataset.sig===sig&&Date.now()-(+host.dataset.t||0)<600)return; // a repeat render must not cut the slide short
+  let ic=document.getElementById('fixedQualityIcon');
+  if(!ic){ic=document.createElement('span');ic.id='fixedQualityIcon';ic.setAttribute('aria-hidden','true');host.appendChild(ic)}
+  const prevCollapsed=host.dataset.collapsed==='1';
+  // positions before the change, so the icon / accidental can glide and the old word can fade out
+  const oldIc=ic.textContent?ic.getBoundingClientRect():null;
+  const oldAcc=dst.querySelector('.label-acc'),oldAccR=oldAcc?oldAcc.getBoundingClientRect():null;
+  const oldWord=dst.querySelector('.q-word'),oldWordR=oldWord?oldWord.getBoundingClientRect():null,oldWordTxt=oldWord?oldWord.textContent:'',oldFs=dst.style.fontSize;
+  if(ic.parentNode!==host)host.appendChild(ic);
+  ic.classList.remove('inflow');
+  const keep=src.style.fontSize;src.style.fontSize='';const base=parseFloat(getComputedStyle(src).fontSize)||15;src.style.fontSize=keep;
+  let fs=base+10;
+  dst.textContent='';
+  if(collapsed){
+    const acc=src.querySelector('.label-acc');if(acc)dst.appendChild(acc.cloneNode(true));
+    dst.style.fontSize=fs+'px';
+    dst.appendChild(ic);ic.classList.add('inflow');
+  }else{
+    dst.innerHTML=src.innerHTML;
+    [...dst.childNodes].forEach(n=>{if(n.nodeType===3&&n.nodeValue.trim()){const w=document.createElement('span');w.className='q-word';w.textContent=n.nodeValue;dst.replaceChild(w,n)}});
+    dst.style.fontSize=fs+'px';
+    const avail=innerWidth-16,nat=dst.getBoundingClientRect().width;
+    if(nat>avail&&avail>0)dst.style.fontSize=(Math.floor(fs*avail/nat*10)/10-.1)+'px';
+  }
+  ic.textContent=kind;ic.style.fontSize=dst.style.fontSize;
+  host.dataset.sig=sig;host.dataset.collapsed=collapsed?'1':'0';
+  if(prevCollapsed!==collapsed){
+    host.dataset.t=Date.now();
+    const slide=(el,old,how)=>{if(!el||!old)return;const dx=old.left-el.getBoundingClientRect().left;if(Math.abs(dx)<1)return;
+      const to=how==='left'?'left':'transform';
+      el.style.transition='none';
+      if(how==='left'){el.style.position='relative';el.style.left=dx+'px'}else el.style.transform='translateX('+dx+'px)';
+      void el.offsetWidth;
+      el.style.transition=(how==='left'?'left':'transform')+' .4s cubic-bezier(.2,.7,.2,1)';
+      if(how==='left')el.style.left='0px';else el.style.transform='';
+    };
+    slide(ic,oldIc,'transform');
+    slide(dst.querySelector('.label-acc'),oldAccR,'left');
+    if(collapsed&&oldWordR&&oldWordTxt){ // the old word fades out where it was
+      const g=document.createElement('span');g.textContent=oldWordTxt;
+      Object.assign(g.style,{position:'fixed',left:oldWordR.left+'px',top:oldWordR.top+'px',fontSize:oldFs,lineHeight:'1',whiteSpace:'nowrap',opacity:'1',transition:'opacity .25s ease',pointerEvents:'none'});
+      host.appendChild(g);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.opacity='0'}));
+      setTimeout(()=>g.remove(),450);
+    }
+    const w=dst.querySelector('.q-word');
+    if(!collapsed&&w){w.style.transition='none';w.style.opacity='0';void w.offsetWidth;w.style.transition='opacity .3s ease .12s';w.style.opacity='1'} // the word comes back when the accidental goes
+  }
 }
 // Chord box attached to the top of the note bar: flush on its top edge, same width, straight corners where they meet; it moves with the bar. While the note bar is hidden the box is free (rounded, draggable) where it was.
 function syncQualityAttach(){
@@ -1621,7 +1686,10 @@ function mirrorQualityBox(){
   b.style.width=(a.offsetWidth||document.getElementById('noteBar').offsetWidth)+'px';
   b.querySelectorAll('.qa-ghost').forEach(n=>n.remove());b.querySelectorAll('.qa').forEach(q=>{q.style.overflow='';q.style.position=''}); // the copy never animates, so a copied outgoing-arrow ghost would stay on top of the new arrow forever
   b.querySelectorAll('.deg-arrow-flash').forEach(n=>n.remove());b.querySelectorAll('.deg-flash-wrap').forEach(w=>{while(w.firstChild)w.parentNode.insertBefore(w.firstChild,w);w.remove()}); // the separate box never copies a running flash
-  {const t=b.querySelector('.quality-text');if(t)fitQualityText(b,t)}
+  {const t=b.querySelector('.quality-text');if(t){
+    // the separate box shows only the icon for a plain augmented / diminished chord (the big name at the top keeps the word)
+    if(/^[\u266F\u266D]?(augmented|diminished)$/.test(t.textContent)){[...t.childNodes].forEach(n=>{if(n.nodeType===3){const w=n.nodeValue.trim();if(w==='augmented')n.nodeValue='+';else if(w==='diminished')n.nodeValue='\u00B0'}})}
+    fitQualityText(b,t)}}
 }
 
 // When the angled chord labels (#/b + s2/s4 + maj7, and # + aug + maj7 + 11/13) poke out above the top of the screen, bump the top bar down by exactly the amount
@@ -1856,9 +1924,8 @@ function slideFixedArrows(old){
     const o=old[i],np=cell.querySelector('.motion-triangle-pair'),nt=np&&np.querySelector('.motion-triangle');
     const n=nt?{dir:nt.classList.contains('up')?'up':'down',dbl:!!np.querySelector('.motion-inner')}:null;
     if(!o&&!n)return;
-    const row=(window.__rowDir||[])[i]||0;
-    if(!row&&o&&n&&o.dir===n.dir&&o.dbl===n.dbl)return;
-    const w=cell.clientWidth||40,d=row||((n||o).dir==='up'?1:-1),ax=(window.__rowAxis||[])[i]||'y',T=v=>ax==='y'?'0 '+v*(cell.clientHeight||27)/w+'px':v+'px 0';
+    if(o&&n&&o.dir===n.dir&&o.dbl===n.dbl)return; // same arrow: nothing moves (as in the chord box)
+    const d=(n||o).dir==='up'?1:-1,H=cell.clientHeight||27,T=v=>'0 '+v*H+'px'; // always vertical, never sideways: up enters from below, down from above
     cell.style.overflow='hidden';
     cell.querySelectorAll('.arrow-ghost').forEach(x=>x.remove());
     if(o){
@@ -1867,11 +1934,11 @@ function slideFixedArrows(old){
       if(o.dbl){const inn=document.createElement('span');inn.className='motion-inner '+o.dir;g.appendChild(inn)}
       g.style.cssText='position:absolute!important;left:0;top:0;width:100%;height:100%;pointer-events:none';
       cell.appendChild(g);
-      const a=g.animate([{translate:'0 0'},{translate:T(-d*w)}],{duration:180,easing:'ease-in',fill:'both'});syncAnim(a);
+      const a=g.animate([{translate:'0 0'},{translate:T(-d)}],{duration:180,easing:'ease-in',fill:'both'});syncAnim(a);
       a.onfinish=a.oncancel=()=>g.remove();
 
     }
-    if(np&&n)syncAnim(np.animate([{translate:T(d*w)},{translate:'0 0'}],{duration:180,easing:'ease-out',fill:'both'}));
+    if(np&&n)syncAnim(np.animate([{translate:T(d)},{translate:'0 0'}],{duration:180,easing:'ease-out',fill:'both'}));
     clearTimeout(cell.__sfT);cell.__sfT=setTimeout(()=>{cell.style.overflow=''},600);
   });
 }
@@ -2041,7 +2108,11 @@ function applySwipe(dir){
   if(dir==='up'||dir==='down'){
     const at=ladderIndex(),next=Math.max(0,Math.min(QUALITY_LADDER.length-1,at+(dir==='down'?1:-1)));
     const lit=q=>selectedMode===q||extraMode===q;
-    if(next===at&&((at===0&&lit('augmented'))||(at===QUALITY_LADDER.length-1&&lit('diminished')))){} // already at the end with a joined pair: swiping further keeps it
+    const alone=m=>selectedMode===m&&!extraMode,join=(a,b)=>{selectedMode=a;extraMode=b;isMinor=false;addTone=null;mPicked=false;dimShape=false};
+    if(dir==='down'&&alone('sus4'))join('augmented','sus4'); // s4 alone: one swipe down always lights + and s4 before moving on
+    else if(dir==='up'&&alone('sus2'))join('diminished','sus2'); // s2 alone: one swipe up always lights \u00B0 and s2 before moving on
+    else if(next===at&&at===0&&lit('augmented')){selectedMode='sus4';extraMode=null;isMinor=false;addTone=null;mPicked=false;dimShape=false} // s4 + aug joined, one more swipe up: aug goes off, s4 stays
+    else if(next===at&&at===QUALITY_LADDER.length-1&&lit('diminished')){selectedMode='sus2';extraMode=null;isMinor=false;addTone=null;mPicked=false;dimShape=false} // s2 + dim joined, one more swipe down: dim goes off, s2 stays
     else{
       // up from + into s4 keeps + on; down from \u00B0 into s2 keeps \u00B0 on (tap + or \u00B0 to switch it off)
       const keep=dir==='up'&&next===0&&lit('augmented')?'augmented':dir==='down'&&next===QUALITY_LADDER.length-1&&lit('diminished')?'diminished':null;
@@ -2099,15 +2170,17 @@ Object.entries(qualityButtons).forEach(([id,mode])=>{
   const btn=document.getElementById(id);
   btn.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
-    if(btn.classList.contains('active')&&restoreLastQuality())return; // lit button tapped again: back to the previous chord
+    if(mode==='diminished'&&selectedMode==='diminished'&&!isMinor&&!extraMode){selectedMode='major';isMinor=false;mPicked=false;dimShape=false;addTone=null;showMotionFromTriadChange();render();return} // M + \u00B0 is lit (C(\u266D5)): tapping \u00B0 switches only the \u00B0 off, M stays on
+    if(mode==='augmented'&&selectedMode==='augmented'&&isMinor&&!extraMode){selectedMode='major';isMinor=true;mPicked=false;dimShape=false;addTone=null;showMotionFromTriadChange();render();return} // m + aug is lit (Cm+): tapping + switches only the + off, m stays on
+    if(!extraMode&&btn.classList.contains('active')&&restoreLastQuality())return; // lit button tapped again: back to the previous chord (not inside a joined pair: there each button switches off only itself)
     const prev=selectedMode;
     if(addValid()){ // M + s2 / m + s4 is lit
       if((mode==='sus2'&&addTone==='add2')||(mode==='sus4'&&addTone==='add4')){addTone=null;mPicked=false;showMotionFromTriadChange();render();return} // the added key goes off: the plain M / m stays
       addTone=null; // any other quality replaces it, the way it replaces a plain M / m
     } // s2 never joins an M that is already on (or the default major): it starts alone. M + s2 only forms when s2 is on first and M is tapped after it.
     else if(mode==='sus4'&&prev==='major'&&isMinor&&!extraMode){addTone='add4';mPicked=false;dimShape=false;showMotionFromTriadChange();render();return} // s4 with m: m + s4
-    if(extraMode&&mode===extraMode){extraMode=null} // the joined quality goes off, the first one stays
-    else if(extraMode&&mode===prev){selectedMode=extraMode;extraMode=null} // the first goes off, the joined one carries on alone
+    if(extraMode&&mode===extraMode){extraMode=null;if(selectedMode==='diminished')isMinor=true} // the joined quality goes off, the first one stays (\u00B0 left alone is the plain diminished chord, never M + \u00B0)
+    else if(extraMode&&mode===prev){selectedMode=extraMode;extraMode=null;if(selectedMode==='diminished')isMinor=true} // the first goes off, the joined one carries on alone (same: \u00B0 alone stays the plain diminished chord)
     else if(extraMode){ // two are lit and a third is tapped: it replaces the joined one if it can join the first, otherwise it starts alone
       if(comboOK(prev,mode))extraMode=mode;
       else{selectedMode=mode;extraMode=null;isMinor=mode==='diminished'}
@@ -3262,7 +3335,8 @@ body.box-top-on #qualityBox:not(.attached) .quality-main{min-height:27px}
   // The item that changed is the one that moves, sideways first (same height), then up / down, then anywhere free.
   var GAP=6,TOL=2,E=(typeof EDGE==='number'?EDGE:8);
   var DEFS=[
-    {id:'note',sel:'#noteBar'},{id:'pad',sel:'.swipe-pad'},{id:'stack',sel:'#circleStack'},
+    {id:'note',sel:'#noteBar',fixed:true}, // the note bar stays exactly where it is put; everything else moves out of its way
+    {id:'pad',sel:'.swipe-pad'},{id:'ext',sel:'#extPad'},{id:'stack',sel:'#circleStack'},
     {id:'wheel',sel:'.key-wheel-wrap'},{id:'q2',sel:'#qualityBox2'},{id:'quality',sel:'#qualityBox'},
     {id:'bar',sel:'#bottomWrap',fixed:true} // the top bar is never moved by this; everything else steps aside for it
   ];
@@ -3362,7 +3436,7 @@ body.box-top-on #qualityBox:not(.attached) .quality-main{min-height:27px}
         }
         try{clampLayout()}catch(_){}
         try{syncQualityAttach()}catch(_){}
-        if(moved){try{saveLayout()}catch(_){}}
+        if(moved){try{saveLayout()}catch(_){}try{saveQualityBox2()}catch(_){}}
         takeSnap();
       }
     }finally{running=false}
@@ -4313,5 +4387,20 @@ html body #extPad .pad-label{bottom:calc(100% + 6px);translate:-50% 0}
   st.textContent=out.join('\n');
 })();
 </script>
+<div id="fixedQuality" aria-hidden="true"><span class="quality-text"></span></div>
+<style id="v_fixed_quality">
+#fixedQuality{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:99999;display:flex;justify-content:center;pointer-events:none;line-height:1;white-space:nowrap}
+#fixedQuality .quality-text{display:inline-block;white-space:nowrap}
+#fixedQuality #fixedQualityIcon{position:absolute;top:0;right:max(12px,calc(50% - 183px));line-height:1;white-space:nowrap}
+#fixedQuality #fixedQualityIcon.inflow{position:static;display:inline-block}
+html body #fixedQuality,html body #fixedQuality *{color:#f7e0a6!important;font-weight:500!important}
+</style>
+<style id="v_acc_against_move">
+/* The accidental takes the colour of the move: a sharp left on a lowered note is pink, a flat left on a raised note is gold. */
+html body #bottomWrap#bottomWrap#bottomWrap .acc-stack .triad-cell.mv-down.acc-sharp,
+html body #noteBar#noteBar#noteBar .note-n.mv-down .note-acc.acc-sharp{color:#e89bc0!important}
+html body #bottomWrap#bottomWrap#bottomWrap .acc-stack .triad-cell.mv-up.acc-flat,
+html body #noteBar#noteBar#noteBar .note-n.mv-up .note-acc.acc-flat{color:#f7e0a6!important}
+</style>
 </body></html>
 
