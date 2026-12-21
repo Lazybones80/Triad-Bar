@@ -788,7 +788,9 @@ html body #btnPractical#btnPractical#btnPractical.active.red-hint .approx-icon{s
 </div>
 <div class="quality-box box-off" id="qualityBox2" aria-label="Second chord quality box"></div>
 <div class="circle-stack" id="circleStack" aria-label="Chord-bar view, spelling, reset, triad set and circle of fifths buttons"><button class="practical-btn" id="btnPractical" aria-label="Enharmonic respelling"><svg class="approx-icon" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 6.5c3-4 6-4 10 0s7 4 10 0M3 15.5c3-4 6-4 10 0s7 4 10 0"/></svg></button>
-<button class="set-btn" id="btnSet" aria-label="Triad set: circle of fourths"><svg class="wheel-icon set-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><circle cx="12" cy="12" r="6"/><g id="btnSetIcon"></g></svg></button>
+<button class="set-btn" id="btnSet" aria-label="Triad set: circle of fourths"><svg class="wheel-icon set-icon" viewBox="0.45 0.45 23.1 23.1" aria-hidden="true"><circle cx="12" cy="12" r="11"/><circle cx="12" cy="12" r="6"/><g id="btnSetIcon"></g></svg></button>
+<button class="set-btn wheel-btn off" id="btnCof" aria-label="Show the circle of fifths" aria-pressed="false"><svg class="cof-mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.89 0.41A12 12 0 0 1 15.11 0.41L13.83 5.19A7.05 7.05 0 0 0 10.17 5.19Z" style="fill:#ae3e5b;stroke:none"/><path d="M15.11 0.41A12 12 0 0 1 20.49 3.51L16.98 7.02A7.05 7.05 0 0 0 13.83 5.19Z" style="fill:#1e897b;stroke:none"/><path d="M20.49 3.51A12 12 0 0 1 23.59 8.89L18.81 10.17A7.05 7.05 0 0 0 16.98 7.02Z" style="fill:#b86430;stroke:none"/><path d="M23.59 8.89A12 12 0 0 1 23.59 15.11L18.81 13.83A7.05 7.05 0 0 0 18.81 10.17Z" style="fill:#2c5dbc;stroke:none"/><path d="M23.59 15.11A12 12 0 0 1 20.49 20.49L16.98 16.98A7.05 7.05 0 0 0 18.81 13.83Z" style="fill:#998f30;stroke:none"/><path d="M20.49 20.49A12 12 0 0 1 15.11 23.59L13.83 18.81A7.05 7.05 0 0 0 16.98 16.98Z" style="fill:#754bc2;stroke:none"/><path d="M15.11 23.59A12 12 0 0 1 8.89 23.59L10.17 18.81A7.05 7.05 0 0 0 13.83 18.81Z" style="fill:#2d9057;stroke:none"/><path d="M8.89 23.59A12 12 0 0 1 3.51 20.49L7.02 16.98A7.05 7.05 0 0 0 10.17 18.81Z" style="fill:#a54638;stroke:none"/><path d="M3.51 20.49A12 12 0 0 1 0.41 15.11L5.19 13.83A7.05 7.05 0 0 0 7.02 16.98Z" style="fill:#2c83a6;stroke:none"/><path d="M0.41 15.11A12 12 0 0 1 0.41 8.89L5.19 10.17A7.05 7.05 0 0 0 5.19 13.83Z" style="fill:#a77d29;stroke:none"/><path d="M0.41 8.89A12 12 0 0 1 3.51 3.51L7.02 7.02A7.05 7.05 0 0 0 5.19 10.17Z" style="fill:#5949b6;stroke:none"/><path d="M3.51 3.51A12 12 0 0 1 8.89 0.41L10.17 5.19A7.05 7.05 0 0 0 7.02 7.02Z" style="fill:#618e3e;stroke:none"/><path d="M13.82 5.19L15.11 0.41M16.99 7.01L20.49 3.51M18.81 10.18L23.59 8.89M18.81 13.82L23.59 15.11M16.99 16.99L20.49 20.49M13.82 18.81L15.11 23.59M10.18 18.81L8.89 23.59M7.01 16.99L3.51 20.49M5.19 13.82L0.41 15.11M5.19 10.18L0.41 8.89M7.01 7.01L3.51 3.51M10.18 5.19L8.89 0.41" style="fill:none;stroke:#181f30;stroke-width:.3"/><circle cx="12" cy="12" r="7.05" style="fill:#1d263c;stroke:none"/><g id="btnCofArc"></g></svg></button>
+<button class="set-btn wheel-btn" id="btnDia" aria-label="Show the diatonic chords of C major on the top bar" aria-pressed="false" style="font-size:20px;font-weight:900;color:#f7e0a6">C</button>
 <button class="set-btn full-btn" id="btnFull" aria-label="Showing the 5-note voicing; tap for the full 7-note chord"><svg class="full-icon" viewBox="0 0 24 24" aria-hidden="true"><g id="btnFullIcon"></g></svg></button>
 <button class="set-btn wheel-btn" id="btnWheel" aria-label="Show second chord box" aria-pressed="false"><svg class="wheel-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3.5" width="22" height="17" rx="2.6"/><path d="M1 9.2H23M1 14.8H23M8.3 9.2V20.5M15.7 9.2V20.5"/><path d="M8 6.35H16"/></svg></button>
 <button class="set-btn wheel-btn bars-btn m-top" id="btnBars" aria-label="Showing only the top chord bar; tap to show only the note bar"><svg class="wheel-icon" viewBox="0 0 24 24" aria-hidden="true"><rect class="bt" x="2" y="3" width="20" height="6.5" rx="2"/><rect class="bn" x="2" y="12.5" width="8.5" height="8.5" rx="2"/></svg></button>
@@ -977,6 +979,7 @@ function practicalTriad(notes){
   return best;
 }
 function chordSpelling(notes){
+  if(window.__diaDraw){const A=window.__diaAcc;return {letter:notes[0],rootAcc:A[notes[0]],tones:notes.map(L=>({letter:L,acc:A[L]}))}} // diatonic chords: the key signature sets each note
   // The # / b controls transpose the ENTIRE triad by one semitone.
   // They are independent of chord quality and never alter only the third.
   const baseRootPitch=naturalPitch[notes[0]];
@@ -1065,8 +1068,10 @@ function noteColor(letter,acc){return notePitchColors[((naturalPitch[letter]+acc
 function shade(hex,f){const n=parseInt(hex.slice(1),16);return '#'+[16,8,0].map(sh=>Math.round(((n>>sh)&255)*f).toString(16).padStart(2,'0')).join('')}
 // The wheel is drawn in the colours the note letters actually look like on their dark bars: the pitch colour blended 22% toward the bar background, so it is a little less bright.
 function wheelTone(hex){const n=parseInt(hex.slice(1),16),bg=[0x1a,0x21,0x32],k=.22;return '#'+[16,8,0].map((sh,i)=>Math.round(((n>>sh)&255)*(1-k)+bg[i]*k).toString(16).padStart(2,'0')).join('')}
+// Wheel faces: each key keeps its own hue, in the deep shades of the pad keys (C first, fifths order).
+const wheelFace=['#743445','#1d5a52','#7a4a2c','#2a467c','#66602a','#553a86','#27603f','#6e3830','#285a6e','#6e5626','#453c7a','#466032'];
 function drawWheel(){
-  const sig=selectedKey+'|'+showAltTriads;if(drawWheel.sig===sig&&wheel.firstChild)return; // nothing the wheel shows has changed: skip rebuilding ~60 SVG nodes
+  const sig=selectedKey+'|'+showAltTriads+'|'+!!window.__minorKey;if(drawWheel.sig===sig&&wheel.firstChild)return; // nothing the wheel shows has changed: skip rebuilding ~60 SVG nodes
   drawWheel.sig=sig;
   const ns='http://www.w3.org/2000/svg';
   const create=(tag,attrs={})=>{
@@ -1078,36 +1083,36 @@ function drawWheel(){
   wheel.innerHTML='';
   const defs=create('defs');
   const grad=create('radialGradient',{id:'wheelCenterGradient',cx:'.42',cy:'.28',r:'.8'});
-  grad.appendChild(create('stop',{offset:'0%','stop-color':'#2b2f37'}));
-  grad.appendChild(create('stop',{offset:'60%','stop-color':'#15181d'}));
-  grad.appendChild(create('stop',{offset:'100%','stop-color':'#0c0d10'}));
+  grad.appendChild(create('stop',{offset:'0%','stop-color':'#2c3a5c'}));
+  grad.appendChild(create('stop',{offset:'60%','stop-color':'#1d263c'}));
+  grad.appendChild(create('stop',{offset:'100%','stop-color':'#151c2c'}));
   defs.appendChild(grad);
   wheel.appendChild(defs);
   wheel.appendChild(create('circle',{cx:'50',cy:'50',r:'48',class:'wheel-base'}));
   const step=Math.PI*2/12;
-  const choose=key=>()=>{selectedKey=key;render()};
+  const choose=(key,minor)=>()=>{selectedKey=key;window.__minorKey=!!minor;render()}; // a minor key is held as its relative major + this flag
   // Sectors: outer ring first, then inner ring.
   fifths.forEach((key,i)=>{
-    const p=create('path',{d:path(R_MID,R_OUT,i*step-step/2,i*step+step/2),fill:wheelTone(wheelColors[i][0]),class:'wheel-sector'});
+    const p=create('path',{d:path(R_MID,R_OUT,i*step-step/2,i*step+step/2),fill:wheelFace[i],class:'wheel-sector'});
     p.addEventListener('click',choose(key));
     wheel.appendChild(p);
   });
   fifths.forEach((key,i)=>{
-    const p=create('path',{d:path(R_IN,R_MID,i*step-step/2,i*step+step/2),fill:shade(wheelTone(wheelColors[i][0]),.78),class:'wheel-sector'});
-    p.addEventListener('click',choose(key));
+    const p=create('path',{d:path(R_IN,R_MID,i*step-step/2,i*step+step/2),fill:shade(wheelFace[i],.72),class:'wheel-sector'});
+    p.addEventListener('click',choose(key,true));
     wheel.appendChild(p);
   });
   // Labels.
   fifths.forEach((key,i)=>{
     const o=polar(R_LABEL_OUT,i*step),n=polar(R_LABEL_IN,i*step);
-    const lo=create('text',{x:o.x,y:o.y,class:'wheel-label outer',fill:'#d3d1cc'});lo.textContent=key;wheel.appendChild(lo);
-    const li=create('text',{x:n.x,y:n.y,class:'wheel-label inner',fill:'#d3d1cc'});li.textContent=relativeMinors[i];wheel.appendChild(li);
+    const lo=create('text',{x:o.x,y:o.y,class:'wheel-label outer',fill:'#f7e0a6'});lo.textContent=key;wheel.appendChild(lo);
+    const li=create('text',{x:n.x,y:n.y,class:'wheel-label inner',fill:'#f7e0a6'});li.textContent=relativeMinors[i];wheel.appendChild(li);
   });
   // Centre disc.
   wheel.appendChild(create('circle',{cx:'50',cy:'50',r:R_DISC,class:'wheel-center'}));
   wheel.appendChild(create('circle',{cx:'50',cy:'50',r:R_RING,class:'wheel-center-ring'}));
-  const centerLabel=create('text',{x:'50',y:'49.4',class:'wheel-center-label','font-size':selectedKey.length>1?'8.4':'9.2'});
-  centerLabel.textContent=selectedKey;
+  const centerLabel=create('text',{x:'50',y:'49.4',class:'wheel-center-label','font-size':selectedKey.length>1||window.__minorKey?'8.4':'9.2'});
+  centerLabel.textContent=window.__minorKey?relativeMinors[fifths.indexOf(selectedKey)]+'m':selectedKey;
   wheel.appendChild(centerLabel);
   // Outline for the triad set on the bar. Only two fixed outlines exist, both on the outer (major) ring and never
   // moved by #/b or M/m:
@@ -1120,7 +1125,7 @@ function drawWheel(){
   const startPos=showAltTriads?11:7; // wheel position of the first key of the arc (F = 11, Db = 7)
   if(startPos>=0){
     const clockwise=showAltTriads; // 5 = clockwise, 4 = counterclockwise
-    const col=clockwise?'#8fd6ff':'#ffd27a';
+    const col='#438bff';
     const ri=onMinorRing?R_IN:R_MID,ro=onMinorRing?R_MID:R_OUT,inset=.5,angInset=.016;
     const a1=startPos*step-step/2+angInset,a2=(startPos+SET_SIZE-1)*step+step/2-angInset;
     const rIn=ri+inset,rOut=ro-inset,large=(a2-a1)>Math.PI?1:0;
@@ -1141,9 +1146,34 @@ function drawWheel(){
     g.appendChild(create('polygon',{points:pts,fill:col,stroke:'#000','stroke-opacity':'.6','stroke-width':'.8','stroke-linejoin':'round','paint-order':'stroke'}));
     wheel.appendChild(g);
   }
+  // Active key: one plain white outline on its outer slice, inset so the whole line stays inside the slice.
+  const at=fifths.indexOf(selectedKey);
+  const activeLabel=wheel.querySelectorAll(window.__minorKey?'.wheel-label.inner':'.wheel-label.outer')[at];if(activeLabel)activeLabel.classList.add('is-active');
+  if(at>=0)wheel.appendChild(create('path',{d:path(window.__minorKey?R_IN+.8:R_MID+.8,window.__minorKey?R_MID-.8:R_OUT-.8,at*step-step/2+.025,at*step+step/2-.025),class:'wheel-active-key',fill:'none',stroke:'#438bff','stroke-width':'1.3','stroke-linejoin':'miter','pointer-events':'none'}));
 }
 function makeBar(el,groups){el.style.setProperty('--groups',groups.length);el.innerHTML='';groups.forEach(notes=>{const group=document.createElement('div');group.className='triad-group';const ns=document.createElement('div');ns.className='note-stack';const as=document.createElement('div');as.className='acc-stack';notes.forEach(letter=>{const n=document.createElement('div');n.className='triad-cell';n.textContent=letter;ns.appendChild(n);const a=document.createElement('div');a.className='triad-cell accidental';as.appendChild(a)});for(let k=3;k<7;k++){const n4=document.createElement('div');n4.className='triad-cell extra e'+k;ns.appendChild(n4);const a4=document.createElement('div');a4.className='triad-cell accidental extra e'+k;as.appendChild(a4)}group.append(ns,as);el.appendChild(group)})}
 
+// C button: the same top bar, with its columns in C-major scale order. It is drawn as plain natural triads whatever the pad is set to.
+const DIATONIC_Q=['','m','m','','','m','\u00B0'];
+// The seven triads of the selected major key, tonic first, plus each letter's sharp / flat in that key.
+function diatonicKey(){
+  const L='CDEFGAB',t=L.indexOf(selectedKey[0]),tonic=naturalPitch[selectedKey[0]]+(selectedKey[1]==='\u266F'?1:selectedKey[1]==='\u266D'?-1:0);
+  const scale=[0,2,4,5,7,9,11].map((semi,i)=>{const l=L[(t+i)%7];return [l,((tonic+semi-naturalPitch[l]+18)%12)-6]});
+  const from=window.__minorKey?5:0,deg=i=>(i+from)%7;
+  return {acc:Object.fromEntries(scale),chords:scale.map((_,i)=>[0,2,4].map(k=>scale[(deg(i)+k)%7][0])),quality:scale.map((_,i)=>DIATONIC_Q[deg(i)])};
+}
+function drawDiatonicBar(){
+  const keep=[selectedMode,isMinor,extraMode,rootAlter,seventh,ext,addTone];
+  selectedMode='major';isMinor=false;extraMode=null;rootAlter=0;seventh=null;ext=null;addTone=null;
+  window.__diaDraw=true;
+  const {acc,chords,quality}=diatonicKey();window.__diaAcc=acc;
+  try{
+    applyChordAccidentals(document.getElementById('bottomBar'),chords);
+    const lab=document.getElementById('bottomLabels');renderChordLabels(lab,chords);
+    lab.querySelectorAll('.label-suffix').forEach((x,i)=>{x.textContent=quality[i]});
+    ['Root','Third','Fifth'].forEach((n,i)=>fillDegree(document.getElementById('motion'+n+'Label'),['R','3','5'][i]));
+  }finally{window.__diaDraw=false;[selectedMode,isMinor,extraMode,rootAlter,seventh,ext,addTone]=keep}
+}
 function renderChordLabels(el,groups){
   el.innerHTML='';
   el.classList.toggle('aug-maj7',selectedMode==='augmented'&&seventh==='maj7'); // + and maj7 both active
@@ -1587,7 +1617,7 @@ function syncFixedQuality(){
   const oldWord=dst.querySelector('.q-word'),oldWordR=oldWord?oldWord.getBoundingClientRect():null,oldWordTxt=oldWord?oldWord.textContent:'',oldFs=dst.style.fontSize;
   if(ic.parentNode!==host)host.appendChild(ic);
   ic.classList.remove('inflow');
-  const keep=src.style.fontSize;src.style.fontSize='';const base=parseFloat(getComputedStyle(src).fontSize)||15;src.style.fontSize=keep;
+  const base=parseFloat(getComputedStyle(document.getElementById('qualityBox')).fontSize)||15; // top name follows the box, not the smaller box text
   let fs=base+10;
   dst.textContent='';
   if(collapsed){
@@ -1715,16 +1745,18 @@ function keepLabelsOnScreen(){
 // Face of the 4 / 5 button: a mini circle of fifths with the same outline + arrow the big wheel shows for the current set
 // (4 = G C F ... outline on the left and top, ending at G; 5 = F C G ... outline from the top round the right side, starting at F).
 function updateSetIcon(){
-  const g=document.getElementById('btnSetIcon');if(!g)return;
-  const cw=showAltTriads,col=cw?'#6fa3c0':'#bf9a58',step=Math.PI/6; // softer than the big wheel's outline colours
-  const start=cw?11:7,a1=start*step-step/2+.06,a2=(start+6)*step+step/2-.06;
-  const P=(r,a)=>[12+r*Math.sin(a),12-r*Math.cos(a)],rI=6.9,rO=10.6;
-  const o1=P(rO,a1),o2=P(rO,a2),i2=P(rI,a2),i1=P(rI,a1);
-  const d=`M ${o1} A ${rO} ${rO} 0 1 1 ${o2} L ${i2} A ${rI} ${rI} 0 1 0 ${i1} Z`;
-  const ea=cw?a1:a2,dir=cw?1:-1,tx=dir*Math.cos(ea),ty=dir*Math.sin(ea),nx=Math.sin(ea),ny=-Math.cos(ea);
-  const m=P((rI+rO)/2,ea),h=2.7,len=2.6;
-  const pts=[[m[0]+nx*h,m[1]+ny*h],[m[0]+tx*len,m[1]+ty*len],[m[0]-nx*h,m[1]-ny*h]].map(q=>q.join(',')).join(' ');
-  g.innerHTML=`<path d="${d}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"/><polygon points="${pts}" fill="${col}" stroke="none"/>`;
+  // Both buttons draw their arc from here, so position, direction, colour and shading always match.
+  // One tinted band (colours show through) per button, on exact sector edges, covering the whole ring beneath it (rI..rO); solid arrow at the starting end.
+  [['btnSetIcon',6,11,1.1],['btnCofArc',7.4,11.65,.7]].forEach(([id,rI,rO,w])=>{
+  const g=document.getElementById(id);if(!g)return;
+  const cw=showAltTriads,col=cw?'#6fa3c0':'#d4ae68',step=Math.PI/6;
+  const start=cw?11:7,a1=start*step-step/2,a2=(start+6)*step+step/2;
+  const P=(r,a)=>[12+r*Math.sin(a),12-r*Math.cos(a)].map(v=>v.toFixed(3));
+  const d=`M ${P(rO,a1)} A ${rO} ${rO} 0 1 1 ${P(rO,a2)} L ${P(rI,a2)} A ${rI} ${rI} 0 1 0 ${P(rI,a1)} Z`;
+  const dir=cw?1:-1,base=(cw?a1:a2)+dir*.08,mid=(rI+rO)/2,half=(rO-rI)*.34;
+  const pts=[P(mid+half,base),P(mid,base+dir*.36),P(mid-half,base)].join(' ');
+  g.innerHTML=`<path d="${d}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="${w}" stroke-linejoin="miter"/><polygon points="${pts}" fill="${col}" stroke="none"/>`;
+  });
 }
 // Chord quality history: tapping a lit quality button again goes back to the chord that was active before it (instead of switching off and falling to M).
 let prevQ=null,lastQ=null;
@@ -1808,8 +1840,10 @@ function render(){
    fb.classList.toggle('on',fullNotes&&applies);fb.classList.toggle('na',!applies);
    fb.setAttribute('aria-label',fullNotes?'Showing the full 7-note chord; tap for the 5-note voicing':'Showing the 5-note voicing; tap for the full 7-note chord')}
   document.getElementById('btnSet').setAttribute('aria-label',showAltTriads?'Triad set: circle of fifths':'Triad set: circle of fourths');
+  if(window.__dia)drawDiatonicBar();else{
   applyChordAccidentals(document.getElementById('bottomBar'),barGroups);
   renderChordLabels(document.getElementById('bottomLabels'),barGroups);
+  }
   alignLabels();
   try{keepLabelsOnScreen()}catch(_){} // layout items are not defined yet on the very first render
   renderNoteBar(barGroups);
@@ -2082,7 +2116,7 @@ function resetLayout(){
 }
 function resetControls(){
   // Reset chord/triad settings only; preserve the user's current UI placements.
-  selectedKey='C';
+  selectedKey='C';window.__minorKey=false;
   selectedMode='major';extraMode=null;addTone=null;isMinor=false;mPicked=false;susM=false;dimShape=false;
   rootAlter=0;
   practicalSpelling=false;
@@ -2309,7 +2343,7 @@ function enableDrag(wrap,delay,options={}){
       wrap.style.position='fixed';
       wrap.style.left=(centerX?centeredLeft(wrap):ox)+'px';
       wrap.style.top=oy+'px';wrap.style.right='auto';wrap.style.bottom='auto';
-      wrap.style.width=`${r.width}px`;wrap.style.height=`${r.height}px`;
+      wrap.style.width=centerX?'var(--barw)':`${r.width}px`;wrap.style.height=centerX?'auto':`${r.height}px`; // the top bar is never frozen at a pixel size: it keeps fitting the window
       raiseToTop(wrap);wrap.style.transform='none';
       if(onMove)onMove();
       try{wrap.setPointerCapture(pid)}catch(_){}
@@ -2956,7 +2990,7 @@ button *,a *,[role="button"] *,[onclick] *{cursor:var(--cur-hand)!important}
 .note-bar.qb-attached .note-motion{visibility:hidden} /* the box replaces the bar's own R 3 5 / arrow rows: nothing is drawn twice */
 .quality-box.box-off{display:none!important}
 /* Circle of fifths removed: it stays in the page (so nothing moves) but is never shown. */
-.key-wheel-wrap{visibility:hidden!important;pointer-events:none!important}
+.key-wheel-wrap:not(.cof-on){visibility:hidden!important;pointer-events:none!important}
 #qualityBox2.box-off{display:none!important} /* the extra chord box (chord box button) is only drawn while it is on */
 #qualityBox2:not(.box-off){display:flex!important;height:auto!important}
 #qualityBox2 .qa-ghost{display:none!important}
@@ -3335,10 +3369,10 @@ body.box-top-on #qualityBox:not(.attached) .quality-main{min-height:27px}
   // The item that changed is the one that moves, sideways first (same height), then up / down, then anywhere free.
   var GAP=6,TOL=2,E=(typeof EDGE==='number'?EDGE:8);
   var DEFS=[
-    {id:'note',sel:'#noteBar',fixed:true}, // the note bar stays exactly where it is put; everything else moves out of its way
+    {id:'note',sel:'#noteBar'},
     {id:'pad',sel:'.swipe-pad'},{id:'ext',sel:'#extPad'},{id:'stack',sel:'#circleStack'},
     {id:'wheel',sel:'.key-wheel-wrap'},{id:'q2',sel:'#qualityBox2'},{id:'quality',sel:'#qualityBox'},
-    {id:'bar',sel:'#bottomWrap',fixed:true} // the top bar is never moved by this; everything else steps aside for it
+    {id:'bar',sel:'#bottomWrap'} // whatever was placed last stays; anything under it moves, the chord bars included
   ];
   function insets(el){try{return visibleInsets(el)}catch(_){return {left:0,right:0,top:0,bottom:0}}}
   function shown(el){var cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden'&&parseFloat(cs.opacity)>0.01}
@@ -3361,11 +3395,12 @@ body.box-top-on #qualityBox:not(.attached) .quality-main{min-height:27px}
   function ov(a,b,g){g=g||0;var w=Math.min(a.r,b.r)-Math.max(a.l,b.l)+g,h=Math.min(a.b,b.b)-Math.max(a.t,b.t)+g;return {w:w,h:h,hit:w>0&&h>0,area:Math.max(0,w)*Math.max(0,h)}}
   function realOverlap(a,b){var o=ov(a,b,0);return o.w>TOL&&o.h>TOL}
   function moveTo(it,l,t){
-    var el=it.el,cs=getComputedStyle(el);if(cs.position!=='fixed')return false;
+    var el=it.el,cs=getComputedStyle(el);if(cs.position!=='fixed'&&it.id!=='bar')return false;
     var dx=l-it.rect.l,dy=t-it.rect.t;if(Math.abs(dx)<.5&&Math.abs(dy)<.5)return false;
     var r=el.getBoundingClientRect();
     el.dataset.moved='1';
     Object.assign(el.style,{position:'fixed',right:'auto',bottom:'auto',transform:'none',left:(r.left+dx)+'px',top:(r.top+dy)+'px'});
+    if(it.id==='bar'){el.style.width='var(--barw)';el.style.height='auto'}
     it.rect={l:l,t:t,r:l+(it.rect.r-it.rect.l),b:t+(it.rect.b-it.rect.t)};
     return true;
   }
@@ -3375,7 +3410,7 @@ body.box-top-on #qualityBox:not(.attached) .quality-main{min-height:27px}
     var xs=[cx,minX,maxX],ys=[cy,minY,maxY];
     others.forEach(function(o){xs.push(o.rect.r+GAP,o.rect.l-GAP-w,o.rect.r,o.rect.l-w);ys.push(o.rect.b+GAP,o.rect.t-GAP-h,o.rect.b,o.rect.t-h)});
     var clampX=function(x){return Math.max(minX,Math.min(maxX,x))},clampY=function(y){return Math.max(minY,Math.min(maxY,y))};
-    xs=xs.map(clampX);ys=ys.map(clampY);
+    xs=it.id==='bar'?[cx]:xs.map(clampX);ys=ys.map(clampY); // the top bar stays centred: it only moves up / down
     function free(x,y,g){var c={l:x,t:y,r:x+w,b:y+h};return !others.some(function(o){return ov(c,o.rect,g).hit})}
     for(var g of [GAP,0]){
       // tier 0: slide sideways (same height); tier 1: up / down (same column); tier 2: any free spot
@@ -3401,40 +3436,53 @@ body.box-top-on #qualityBox:not(.attached) .quality-main{min-height:27px}
   var snap={},running=false,queued=false;
   function takeSnap(list){snap={};(list||items()).forEach(function(i){snap[i.id]=i.rect})}
   function differs(a,b){return !a||!b||Math.abs(a.l-b.l)>.5||Math.abs(a.t-b.t)>.5||Math.abs(a.r-b.r)>.5||Math.abs(a.b-b.b)>.5}
+  var placed=null; // the item last dragged or switched on: it has right of way
+  var pressed=null;
+  window.addEventListener('pointerdown',function(e){
+    pressed=null;
+    DEFS.forEach(function(d){var el=document.querySelector(d.sel);if(el&&el.contains(e.target))pressed={id:d.id==='quality'?'note':d.id,el:el,r:el.getBoundingClientRect()}});
+  },true);
+  window.addEventListener('pointerup',function(){
+    if(!pressed)return;var r=pressed.el.getBoundingClientRect();
+    if(Math.abs(r.left-pressed.r.left)>2||Math.abs(r.top-pressed.r.top)>2)placed=pressed.id;
+    pressed=null;
+  },true);
+  // Where everything has to go so nothing sits on anything. keep=true moves only what is covered; keep=false repacks, biggest first.
+  function arrange(list,top,keep){
+    var title=document.querySelector('#fixedQuality>.quality-text'),tr=title&&rectOf(title);
+    var done=tr?[{id:'title',rect:tr}]:[],moves=[],ok=true;
+    var rest=list.filter(function(i){return i!==top});
+    rest.sort(function(a,b){return (b.rect.r-b.rect.l)*(b.rect.b-b.rect.t)-(a.rect.r-a.rect.l)*(a.rect.b-a.rect.t)});
+    if(top)done.push(top);
+    var covered=rest;
+    if(keep){covered=[];rest.forEach(function(i){if(done.some(function(o){return o.id!=='title'&&realOverlap(i.rect,o.rect)}))covered.push(i);else done.push(i)})}
+    covered.forEach(function(i){
+      var it={id:i.id,el:i.el,rect:i.rect};
+      if(done.some(function(o){return realOverlap(it.rect,o.rect)})){
+        var sp=findSpot(it,done);
+        if(!sp||!sp.free)ok=false;
+        if(sp){var w=it.rect.r-it.rect.l,h=it.rect.b-it.rect.t;moves.push({item:i,x:sp.x,y:sp.y});it.rect={l:sp.x,t:sp.y,r:sp.x+w,b:sp.y+h}}
+      }
+      done.push(it);
+    });
+    return {ok:ok,moves:moves};
+  }
   function settle(){
     queued=false;if(running)return;
     if(document.querySelector('.dragging,.booting')){schedule(200);return} // never fight a finger that is still moving something
     running=true;
     try{
       var list=items(),changed={};
-      list.forEach(function(i){changed[i.id]=differs(snap[i.id],i.rect)||!(i.id in snap)});
-      var any=list.some(function(i){return changed[i.id]});
-      if(any){
+      list.forEach(function(i){changed[i.id]=differs(snap[i.id],i.rect)});
+      list.forEach(function(i){if(!(i.id in snap))placed=i.id}); // just switched on
+      if(list.some(function(i){return changed[i.id]})){
         try{clampLayout()}catch(_){}
         list=items();
+        var top=list.filter(function(i){return i.id===placed})[0]||null;
+        var plan=arrange(list,top,true);
+        if(!plan.ok){var full=arrange(list,top,false);if(full.ok)plan=full}
         var moved=false;
-        for(var pass=0;pass<12;pass++){
-          var pair=null;
-          for(var a=0;a<list.length&&!pair;a++)for(var b=a+1;b<list.length&&!pair;b++){
-            var A=list[a],B=list[b];if(A.fixed&&B.fixed)continue;
-            if(realOverlap(A.rect,B.rect))pair=[A,B];
-          }
-          if(!pair)break;
-          var cand=pair.filter(function(i){return !i.fixed});
-          var ch=cand.filter(function(i){return changed[i.id]});
-          // the item that changed steps aside first; if it has no free spot anywhere, the other one tries; failing both, the least covered spot
-          var order=(ch.length?ch.concat(cand.filter(function(i){return ch.indexOf(i)<0})):cand.slice().sort(function(x,y){return (x.rect.r-x.rect.l)*(x.rect.b-x.rect.t)-(y.rect.r-y.rect.l)*(y.rect.b-y.rect.t)}));
-          var m=null,spot=null,fallback=null;
-          for(var k=0;k<order.length;k++){
-            var sp=findSpot(order[k],list.filter(function(o){return o!==order[k]}));
-            if(sp&&sp.free){m=order[k];spot=sp;break}
-            if(sp&&!fallback)fallback={m:order[k],sp:sp};
-          }
-          if(!m&&fallback){m=fallback.m;spot=fallback.sp}
-          if(!spot||!moveTo(m,spot.x,spot.y))break;
-          moved=true;
-        }
-        try{clampLayout()}catch(_){}
+        plan.moves.forEach(function(m){if(moveTo(m.item,m.x,m.y))moved=true});
         try{syncQualityAttach()}catch(_){}
         if(moved){try{saveLayout()}catch(_){}try{saveQualityBox2()}catch(_){}}
         takeSnap();
@@ -4402,5 +4450,211 @@ html body #noteBar#noteBar#noteBar .note-n.mv-down .note-acc.acc-sharp{color:#e8
 html body #bottomWrap#bottomWrap#bottomWrap .acc-stack .triad-cell.mv-up.acc-flat,
 html body #noteBar#noteBar#noteBar .note-n.mv-up .note-acc.acc-flat{color:#f7e0a6!important}
 </style>
+<style id="v_diatonic">
+html.dia #bottomWrap{--rows:3}
+html.dia #motionIndicator :is(.motion-triangle,.motion-inner,.motion-plus,.arrow-ghost),html.dia .degree-ghost{visibility:hidden!important}
+html.dia #motionIndicator :is(#motionSeventh,#motionNinth,#motionEleventh,#motionThirteenth,#motionSeventhLabel,#motionNinthLabel,#motionEleventhLabel,#motionThirteenthLabel){display:none!important}
+html.dia #bottomBar .triad-cell:nth-child(n+4){display:none!important}
+</style>
+<script id="v_diatonic_js">
+/* C button: the horizontal bar alone shows the seven diatonic triads of C major, C to B. The note bar, chord boxes and pad are unaffected. */
+(function(){
+  const btn=document.getElementById('btnDia'),wrap=document.getElementById('bottomWrap'),stack=document.getElementById('circleStack');
+  let on=false;
+  function title(){
+    const host=document.getElementById('fixedQuality');if(!on||!host)return;
+    const t=host.firstElementChild,ic=document.getElementById('fixedQualityIcon');
+    // same size as the normal top name (box text + 10px), also after a reload, when that was never set
+    t.style.fontSize=(parseFloat(getComputedStyle(document.getElementById('qualityBox')).fontSize)||15)+10+'px';
+    const name=window.__minorKey?relativeMinors[fifths.indexOf(selectedKey)]+' minor':selectedKey+' major';
+    if(t.textContent!==name){t.textContent=name;if(ic)ic.textContent='';host.dataset.sig=''}
+  }
+  function set(v){
+    on=v;window.__dia=v;document.documentElement.classList.toggle('dia',v);btn.classList.toggle('active',v);btn.setAttribute('aria-pressed',v);
+    if(v){if(wrap.classList.contains('bar-off'))document.getElementById('btnBars').click()}
+    try{localStorage.setItem('chordBoardDia',v?'1':'')}catch(_){}
+    render();title();
+  }
+  const orig=window.render;window.render=function(){const r=orig.apply(this,arguments);if(on)title();return r};
+  const sync=window.syncFixedQuality;window.syncFixedQuality=function(){if(on)return title();return sync.apply(this,arguments)};
+  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();set(!on)});
+  ['pointerdown','pointerup'].forEach(t=>btn.addEventListener(t,e=>e.stopPropagation()));
+  document.getElementById('btnReset').addEventListener('click',()=>{if(on)set(false)});
+  setCircleOrientation(stack,stack.classList.contains('horiz'));
+  let saved=null;try{saved=localStorage.getItem('chordBoardDia')}catch(_){}
+  if(saved)set(true);
+})();
+</script>
+<script id="v_cof_button_js">
+/* The circle of fifths is back, with its own button. It is off until tapped, and the choice is remembered. */
+(function(){
+  const btn=document.getElementById('btnCof'),w=document.querySelector('.key-wheel-wrap'),stack=document.getElementById('circleStack');
+  function set(v){
+    w.classList.toggle('cof-on',v);w.classList.toggle('wheel-hidden',!v);btn.classList.toggle('off',!v);btn.setAttribute('aria-pressed',v);
+    try{localStorage.setItem('chordBoardCof',v?'1':'')}catch(_){}
+    if(v)drawWheel();
+  }
+  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();set(!w.classList.contains('cof-on'))});
+  ['pointerdown','pointerup'].forEach(t=>btn.addEventListener(t,e=>e.stopPropagation()));
+  setCircleOrientation(stack,stack.classList.contains('horiz'));
+  let saved=null;try{saved=localStorage.getItem('chordBoardCof')}catch(_){}
+  if(saved)set(true);
+})();
+</script>
+<style id="v_qbox_text_size">
+/* Chord-box name: same size as the "Extensions" heading. */
+html body .quality-box .quality-text{font-size:20px}
+</style>
+<script id="v_keep_top_label_clear">
+/* Nothing may sit on the top name: anything moved or placed over it is pushed straight down, live while dragging. */
+(function(){
+  const host=document.getElementById('fixedQuality');
+  function zone(){const r=host.firstElementChild.getBoundingClientRect(),half=Math.max(90,r.width/2+8),mid=innerWidth/2;
+    return {l:mid-half,r:mid+half,b:Math.max(r.bottom,parseFloat(getComputedStyle(host).top)+40)+4}}
+  function movable(e){
+    if(e===host||host.contains(e)||!(e instanceof HTMLElement))return false;
+    const c=getComputedStyle(e);
+    if(!(c.position==='fixed'||(c.position==='absolute'&&e.style.top))||c.display==='none'||c.visibility==='hidden')return false;
+    const r=e.getBoundingClientRect();return r.height>0&&!(r.height>=innerHeight*.75&&r.width>=innerWidth*.9); // full-screen layers are not "placed" items
+  }
+  function guard(){
+    const z=zone(),done=[];
+    for(const e of document.body.querySelectorAll('*')){
+      if(done.some(d=>d.contains(e))||!movable(e))continue;
+      done.push(e);
+      const r=e.getBoundingClientRect();
+      if(r.top<z.b&&r.bottom>0&&r.left<z.r&&r.right>z.l)e.style.top=((parseFloat(getComputedStyle(e).top)||0)+Math.ceil(z.b-r.top))+'px';
+    }
+  }
+  let q=false;const later=()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;guard()})}};
+  new MutationObserver(later).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']});
+  ['resize','pointerup','load','transitionend'].forEach(t=>addEventListener(t,later,true));
+  later();
+})();
+</script>
+<style id="v_dia_under_glass">
+/* C (diatonic) mode: every pad key sinks under the glass (blurred, flat, plain outline). :is() only raises the priority over the older key rules. */
+html.dia .swipe-pad .swipe-btn:is(*,#_a#_b#_c#_d),html.dia .swipe-pad .swipe-btn:is(*,#_a#_b#_c#_d):active{z-index:0!important;filter:blur(.8px) brightness(.72) saturate(.8)!important;transform:none!important;border-color:color-mix(in srgb,var(--line) 40%,var(--face))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.3),inset 0 0 12px rgba(0,0,0,.4)!important}
+/* Chord box: only the name and R 3 5 sink under the glass (soft, muted text). The outline and grid lines stay at full strength. */
+/* box keeps its own outline, corners and lines; only the keys' dark glass shade is laid inside it */
+html.dia .quality-box:not(.attached):is(*,#_a#_b#_c#_d){box-shadow:inset 0 0 0 200px rgba(8,12,22,.35),0 3px 3px rgba(0,0,0,.4),0 1px 1px rgba(0,0,0,.3)!important}
+html.dia .quality-box .quality-text:is(*,#_a#_b#_c#_d),html.dia .quality-box .quality-text:is(*,#_a#_b#_c#_d) *{-webkit-text-fill-color:transparent!important;text-shadow:0 0 1.6px rgb(160,146,112)!important}
+html.dia .quality-box .quality-degrees:is(*,#_a#_b#_c#_d) .qd,html.dia .quality-box .quality-degrees:is(*,#_a#_b#_c#_d) .qd *{-webkit-text-fill-color:transparent!important;text-shadow:0 0 1.6px color-mix(in srgb,var(--blue) 68%,#0b101c)!important}
+/* under the glass = switched off: keys can't be pressed; panels and the chord box can still be held and moved */
+html.dia .swipe-pad .swipe-btn:is(*,#_a#_b#_c#_d){pointer-events:none!important}
+html.dia .swipe-pad:is(*,#_a#_b),html.dia .swipe-pad [class*="frame"]{pointer-events:auto!important}
+</style>
+<style id="v_wheel_app_style">
+/* circle of fifths in the app's look: navy gaps, blue hub ring, cream lettering */
+.key-wheel-wrap .wheel-sector{stroke:#181f30!important;stroke-width:.7px!important}
+.key-wheel-wrap .wheel-center{stroke:#181f30!important;stroke-width:1px!important}
+.key-wheel-wrap .wheel-center-ring{stroke:#438bff!important}
+.key-wheel-wrap .wheel-center-label{fill:#f7e0a6!important}
+</style>
+<script id="v_dia_box_no_taps">
+/* C mode: a tap on the sunk chord box does nothing (holding still moves it) */
+window.addEventListener('click',e=>{if(window.__dia&&e.target.closest&&e.target.closest('.quality-box')){e.preventDefault();e.stopImmediatePropagation()}},true);
+</script>
+<script id="v_dia_box_idle">
+/* C mode: the sunk chord box is idle. It shows plain major (R 3 5, no arrows) whatever the pad was set to; the pad setting comes back on leaving. */
+(function(){
+  const orig=window.updateQualityBox;
+  window.updateQualityBox=function(){
+    if(!window.__dia)return orig.apply(this,arguments);
+    const keep=[selectedMode,isMinor,extraMode,rootAlter,seventh,ext,addTone];
+    selectedMode='major';isMinor=false;extraMode=null;rootAlter=0;seventh=null;ext=null;addTone=null;
+    try{return orig.apply(this,arguments)}finally{[selectedMode,isMinor,extraMode,rootAlter,seventh,ext,addTone]=keep}
+  };
+  if(window.__dia)render();
+})();
+</script>
+<style id="v_dia_hbar_clear">
+/* C mode with the horizontal bar showing: the pads and the chord box are removed. Back when C is off or the vertical bar is shown. */
+html.dia:has(#btnBars.m-top) .swipe-pad.swipe-pad,html.dia:has(#btnBars.m-top) .quality-box:is(*,#_a#_b#_c#_d){display:none!important}
+</style>
+<style id="v_cof_mini_icon">
+/* mini colour wheel on its button; a little softer while the wheel is off */
+#btnCof .cof-mini{width:33px;height:33px;display:block;flex:none;margin:0;opacity:1}
+/* 33px faces inside the 39px button, leaving its rim as a border */
+#btnSet#btnSet .set-icon{width:33px;height:33px;flex:none;filter:none}
+#btnCof.off .cof-mini{opacity:1}
+</style>
+<style id="v_cof_instant">
+/* circle of fifths appears and disappears at once, no fade */
+.key-wheel-wrap.key-wheel-wrap,.key-wheel-wrap.key-wheel-wrap.wheel-hidden{transition:none}
+</style>
+<style id="v_cof_blue_labels">
+/* circle of fifths: every key name, centre included, in a light blue that stays readable on the coloured slices */
+.key-wheel-wrap .wheel-label.wheel-label,.key-wheel-wrap .wheel-center-label.wheel-center-label{fill:#8fd0ff!important}
+.key-wheel-wrap .wheel-label.wheel-label.is-active,.key-wheel-wrap .wheel-center-label.wheel-center-label{fill:#f7e0a6!important}
+</style>
+<style id="v_dia_swipe">
+html.dia,html.dia body{touch-action:pan-y} /* sideways swipes reach the page in every C mode view */
+/* C mode with only the horizontal bar (pads and chord box gone): vertical swipes belong to the key changer */
+html.dia:has(#btnBars.m-top),html.dia:has(#btnBars.m-top) body,html.dia:has(#btnBars.m-top) body *{touch-action:none}
+</style>
+<script id="v_dia_swipe_js">
+(function(){
+  const bars=document.getElementById('btnBars'),top=()=>bars.classList.contains('m-top');
+  let start=null,swipedAt=0;
+  /* The circle of fifths only lives inside C mode: opening it turns C mode on; leaving C mode closes it. */
+  const cof=document.getElementById('btnCof'),wheelOn=()=>document.querySelector('.key-wheel-wrap').classList.contains('cof-on');
+  const closeWheel=()=>{if(!window.__dia&&wheelOn())cof.click()};
+  window.addEventListener('click',e=>{
+    if(Date.now()-swipedAt<400){e.preventDefault();e.stopImmediatePropagation();return} // a swipe over the bar is not a tap on it
+    if(!window.__dia&&!wheelOn()&&e.target.closest&&e.target.closest('#btnCof')){e.preventDefault();e.stopImmediatePropagation();document.getElementById('btnDia').click()} // C mode opens the wheel itself
+  },true);
+  ['btnDia','btnReset'].forEach(id=>document.getElementById(id).addEventListener('click',closeWheel));
+  closeWheel(); // a wheel remembered from before, without C mode
+  /* Swipe down = next key clockwise round the fifths, swipe up = the one before. */
+  window.addEventListener('pointerdown',e=>{start=window.__dia&&e.isPrimary&&!e.target.closest('button,.circle-stack,.key-wheel-wrap,.swipe-pad,.quality-box,.note-bar')?{x:e.clientX,y:e.clientY,id:e.pointerId}:null},true);
+  window.addEventListener('pointercancel',()=>{start=null},true);
+  window.addEventListener('pointerup',e=>{
+    const s=start;start=null;
+    if(!s||s.id!==e.pointerId||window.__triadDragging)return; // a held-and-dragged bar is being moved
+    const dx=e.clientX-s.x,dy=e.clientY-s.y;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;
+    if(Math.abs(dx)>Math.abs(dy)){swipedAt=Date.now();window.__minorKey=!window.__minorKey;render();return} // left or right: major <-> relative minor
+    if(!top())return; // up / down stays with the horizontal-bar view
+    swipedAt=Date.now();
+    selectedKey=fifths[(fifths.indexOf(selectedKey)+(dy<0?11:1))%12];render();
+  },true);
+})();
+</script>
+<script id="v_mode_layout_memory">
+/* Regular mode and C mode each remember where everything is and which bars / wheel are showing. Reset forgets both. */
+(function(){
+  const KEY='chordBoardModeLayout',PROPS=['position','left','top','right','bottom','transform','width','height'];
+  const $=id=>document.getElementById(id),wheel=()=>document.querySelector('.key-wheel-wrap');
+  const items=()=>[wheel(),$('noteBar'),$('bottomWrap'),...document.querySelectorAll('.swipe-pad'),$('extPad'),$('circleStack'),$('qualityBox'),$('qualityBox2')].filter((e,i,a)=>e&&a.indexOf(e)===i);
+  const barMode=()=>($('btnBars').className.match(/\bm-\w+/)||[''])[0];
+  let mem={};try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch(_){}
+  const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(_){}};
+  function take(){
+    return {bars:barMode(),wheel:wheel().classList.contains('cof-on'),horiz:$('circleStack').classList.contains('horiz'),
+      els:items().map(el=>{const st=PROPS.map(p=>el.style.getPropertyValue(p)),shift=lblShifted.get(el)||0;
+        if(shift&&st[2])st[2]=(parseFloat(st[2])-shift)+'px';
+        return {st,moved:el.dataset.moved||''}})};
+  }
+  function put(s){
+    if(!s)return; // first visit to this mode: everything stays where it is
+    for(let i=0;i<3&&barMode()!==s.bars;i++)$('btnBars').click();
+    if(s.wheel&&!wheel().classList.contains('cof-on'))$('btnCof').click();
+    setCircleOrientation($('circleStack'),s.horiz);
+    items().forEach((el,i)=>{const v=s.els[i];if(!v)return;
+      PROPS.forEach((p,j)=>v.st[j]?el.style.setProperty(p,v.st[j]):el.style.removeProperty(p));
+      if(v.moved)el.dataset.moved=v.moved;else delete el.dataset.moved});
+    saveLayout();
+  }
+  window.addEventListener('click',e=>{
+    const t=e.target.closest&&e.target.closest('#btnDia,#btnReset');if(!t)return;
+    if(t.id==='btnReset'){mem={};store();return}
+    mem[window.__dia?'dia':'reg']=take();store();
+  },true);
+  // Runs after the C button's own handler, in the same frame: the old positions and labels are never painted.
+  const settle=()=>document.getAnimations().forEach(a=>{try{a.finish()}catch(_){}}); // drops the outgoing label copies at once
+  $('btnDia').addEventListener('click',()=>{put(mem[window.__dia?'dia':'reg']);if(window.__dia&&!wheel().classList.contains('cof-on'))$('btnCof').click();settle();requestAnimationFrame(settle)});
+})();
+</script>
 </body></html>
 
